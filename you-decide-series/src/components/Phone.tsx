@@ -3,9 +3,10 @@ import {C, ep, FONT_UI} from '../lib';
 
 /**
  * The one phone used everywhere. Base size 400 × 830 px; scale it from outside.
- * mode: 'lock' (11:59 + voicemail notification), 'voicemail' (playback + transcript), 'incoming' (call from "Me").
+ * mode: 'lock' (11:59 + voicemail notification), 'voicemail' (playback + transcript), 'incoming' (call from "Me"),
+ * 'oncall' (connected to "Me": timer, live waveform while the caller talks).
  */
-export type PhoneMode = 'lock' | 'voicemail' | 'incoming' | 'dark';
+export type PhoneMode = 'lock' | 'voicemail' | 'incoming' | 'oncall' | 'dark';
 export const PHONE_W = 400;
 export const PHONE_H = 830;
 
@@ -15,10 +16,12 @@ type Props = {
   playback?: number; // 0..1 voicemail progress
   transcriptChars?: number; // characters of transcript revealed
   screenOn?: number; // 0..1 screen brightness
+  callT?: number; // oncall: seconds since the call connected
+  talking?: number; // oncall: 0..1 how loudly the caller is speaking
   style?: React.CSSProperties;
 };
 
-const amber = C.amber;
+
 
 const Wallpaper: React.FC<{t: number}> = ({t}) => (
   <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: `linear-gradient(165deg, #0b1030 0%, #161a4a 45%, #2a1f66 100%)`}}>
@@ -74,8 +77,8 @@ const LockScreen: React.FC<{t: number}> = ({t}) => {
           {p.caller_name} <span style={{fontWeight: 500, opacity: 0.7}}>({p.caller_label})</span>
         </div>
         <div style={{fontSize: 17, opacity: 0.85, marginTop: 3}}>New voicemail · {p.voicemail_length}</div>
-        <div style={{display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 10, fontSize: 16, fontWeight: 700, color: amber, background: 'rgba(255,178,56,0.12)', border: `1px solid rgba(255,178,56,0.45)`, padding: '4px 10px', borderRadius: 9}}>
-          <span style={{width: 7, height: 7, borderRadius: 4, background: amber, boxShadow: `0 0 8px ${amber}`}} />
+        <div style={{display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 10, fontSize: 16, fontWeight: 700, color: C.amber, background: 'rgba(255,178,56,0.12)', border: `1px solid rgba(255,178,56,0.45)`, padding: '4px 10px', borderRadius: 9}}>
+          <span style={{width: 7, height: 7, borderRadius: 4, background: C.amber, boxShadow: `0 0 8px ${C.amber}`}} />
           {p.voicemail_stamp}
         </div>
       </div>
@@ -106,8 +109,8 @@ const VoicemailScreen: React.FC<{t: number; playback: number; chars: number}> = 
               <div style={{fontSize: 15, opacity: 0.65}}>{p.number}</div>
             </div>
           </div>
-          <div style={{display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 14, fontSize: 15, fontWeight: 700, color: amber}}>
-            <span style={{width: 7, height: 7, borderRadius: 4, background: amber, boxShadow: `0 0 8px ${amber}`}} />
+          <div style={{display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 14, fontSize: 15, fontWeight: 700, color: C.amber}}>
+            <span style={{width: 7, height: 7, borderRadius: 4, background: C.amber, boxShadow: `0 0 8px ${C.amber}`}} />
             {p.voicemail_stamp}
           </div>
           {/* waveform */}
@@ -175,19 +178,60 @@ const IncomingScreen: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+const OnCallScreen: React.FC<{t: number; callT: number; talking: number}> = ({t, callT, talking}) => {
+  const p = ep.phone;
+  const secs = Math.max(0, Math.floor(callT));
+  const bars = 28;
+  return (
+    <>
+      <Wallpaper t={t} />
+      <div style={{position: 'absolute', inset: 0, background: 'rgba(5,7,20,0.55)'}} />
+      <StatusBar time={p.time_now} />
+      <div style={{position: 'absolute', top: 110, width: '100%', textAlign: 'center', fontFamily: FONT_UI, color: C.ink}}>
+        <div style={{width: 120, height: 120, borderRadius: 60, margin: '0 auto', background: 'linear-gradient(135deg,#3a3f6b,#23264a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52, fontWeight: 700, boxShadow: `0 0 ${20 + 40 * talking}px rgba(139,123,255,${0.3 + 0.5 * talking})`}}>M</div>
+        <div style={{fontSize: 56, fontWeight: 700, marginTop: 18, letterSpacing: -1}}>{p.caller_name}</div>
+        <div style={{fontSize: 24, opacity: 0.8, marginTop: 6, fontVariantNumeric: 'tabular-nums'}}>
+          {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
+        </div>
+      </div>
+      {/* the caller's voice */}
+      <div style={{position: 'absolute', left: 40, right: 40, top: 420, height: 90, display: 'flex', alignItems: 'center', gap: 4}}>
+        {Array.from({length: bars}).map((_, i) => {
+          const env = Math.sin((i / (bars - 1)) * Math.PI);
+          const h = 6 + talking * env * (20 + 50 * Math.abs(Math.sin(t * 14 + i * 1.3) * Math.sin(t * 5.3 + i * 0.7)));
+          return <span key={i} style={{flex: 1, height: h, borderRadius: 3, background: talking > 0.05 ? C.violet : 'rgba(238,240,255,0.3)'}} />;
+        })}
+      </div>
+      <div style={{position: 'absolute', left: 40, right: 40, top: 560, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', rowGap: 26, fontFamily: FONT_UI, color: C.ink, fontSize: 15, textAlign: 'center'}}>
+        {['mute', 'keypad', 'speaker'].map((k) => (
+          <div key={k}>
+            <div style={{width: 72, height: 72, borderRadius: 36, margin: '0 auto', background: k === 'speaker' ? 'rgba(238,240,255,0.85)' : 'rgba(238,240,255,0.14)'}} />
+            <div style={{marginTop: 8, opacity: 0.8}}>{k}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{position: 'absolute', bottom: 60, left: '50%', marginLeft: -42, width: 84, height: 84, borderRadius: 42, background: '#e5485d', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        <PhoneIcon rotate={135} color="#fff" />
+      </div>
+      <div style={{position: 'absolute', bottom: 14, left: '50%', width: 140, height: 5, marginLeft: -70, borderRadius: 3, background: 'rgba(255,255,255,0.75)'}} />
+    </>
+  );
+};
+
 export const PhoneIcon: React.FC<{rotate?: number; color?: string; size?: number}> = ({rotate = 0, color = C.ink, size = 38}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" style={{transform: `rotate(${rotate}deg)`}}>
     <path fill={color} d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" />
   </svg>
 );
 
-export const Phone: React.FC<Props> = ({mode, t, playback = 0, transcriptChars = 0, screenOn = 1, style}) => (
+export const Phone: React.FC<Props> = ({mode, t, playback = 0, transcriptChars = 0, screenOn = 1, callT = 0, talking = 0, style}) => (
   <div style={{position: 'absolute', width: PHONE_W, height: PHONE_H, borderRadius: 62, background: 'linear-gradient(145deg,#2a2b33,#0d0d12 40%,#1b1c22)', boxShadow: '0 30px 60px rgba(0,0,0,0.55), inset 0 0 0 2px rgba(255,255,255,0.08)', ...style}}>
     <div style={{position: 'absolute', inset: 12, borderRadius: 50, overflow: 'hidden', background: '#000'}}>
       <div style={{position: 'absolute', inset: 0, opacity: screenOn}}>
         {mode === 'lock' && <LockScreen t={t} />}
         {mode === 'voicemail' && <VoicemailScreen t={t} playback={playback} chars={transcriptChars} />}
         {mode === 'incoming' && <IncomingScreen t={t} />}
+        {mode === 'oncall' && <OnCallScreen t={t} callT={callT} talking={talking} />}
       </div>
       {/* dynamic island + glass sheen */}
       <div style={{position: 'absolute', top: 14, left: '50%', width: 110, height: 32, marginLeft: -55, borderRadius: 16, background: '#000'}} />

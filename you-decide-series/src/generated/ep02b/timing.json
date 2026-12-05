@@ -1,0 +1,353 @@
+{
+  "fps": 30,
+  "total": 36.01,
+  "total_frames": 1080,
+  "shots": [
+    {
+      "id": "b1_stairs",
+      "scene": "stairdoor",
+      "start": 0.0,
+      "vo_file": "audio/ep02b/vo_b1_stairs.wav",
+      "vo_start": 0.3,
+      "vo_duration": 3.173,
+      "lines": [
+        {
+          "start": 0.3,
+          "end": 1.566
+        },
+        {
+          "start": 1.916,
+          "end": 3.473
+        }
+      ],
+      "duration": 3.773
+    },
+    {
+      "id": "b2_descent",
+      "scene": "descent",
+      "start": 3.773,
+      "vo_file": "audio/ep02b/vo_b2_descent.wav",
+      "vo_start": 3.973,
+      "vo_duration": 7.339,
+      "lines": [
+        {
+          "start": 3.973,
+          "end": 5.078
+        },
+        {
+          "start": 5.478,
+          "end": 6.618
+        },
+        {
+          "start": 7.018,
+          "end": 8.191
+        },
+        {
+          "start": 8.742,
+          "end": 11.312
+        }
+      ],
+      "duration": 7.989
+    },
+    {
+      "id": "b3_courier",
+      "scene": "landing_courier",
+      "start": 11.762,
+      "vo_file": "audio/ep02b/vo_b3_courier.wav",
+      "vo_start": 11.962,
+      "vo_duration": 3.871,
+      "lines": [
+        {
+          "start": 11.962,
+          "end": 13.951
+        },
+        {
+          "start": 14.351,
+          "end": 15.833
+        }
+      ],
+      "duration": 4.421
+    },
+    {
+      "id": "b4_parcel",
+      "scene": "parcel",
+      "start": 16.183,
+      "vo_file": "audio/ep02b/vo_b4_parcel.wav",
+      "vo_start": 16.383,
+      "vo_duration": 3.91,
+      "lines": [
+        {
+          "start": 16.383,
+          "end": 18.599
+        },
+        {
+          "start": 18.999,
+          "end": 20.292
+        }
+      ],
+      "duration": 4.46
+    },
+    {
+      "id": "b5_robot",
+      "scene": "robot_dark",
+      "start": 20.642,
+      "vo_file": "audio/ep02b/vo_b5_robot.wav",
+      "vo_start": 21.042,
+      "vo_duration": 3.781,
+      "lines": [
+        {
+          "start": 21.042,
+          "end": 22.922
+        },
+        {
+          "start": 23.272,
+          "end": 24.824
+        }
+      ],
+      "duration": 4.631
+    },
+    {
+      "id": "b6_choice",
+      "scene": "choice",
+      "start": 25.274,
+      "vo_file": "audio/ep02b/vo_b6_choice.wav",
+      "vo_start": 25.574,
+      "vo_duration": 5.987,
+      "lines": [
+        {
+          "start": 25.574,
+          "end": 27.029
+        },
+        {
+          "start": 27.479,
+          "end": 29.083
+        },
+        {
+          "start": 29.633,
+          "end": 31.56
+        }
+      ],
+      "duration": 6.737
+    },
+    {
+      "id": "b7_endcard",
+      "scene": "endcard",
+      "start": 32.01,
+      "duration": 4.0
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.3,
+      "end": 1.876,
+      "text": "You chose B.",
+      "shot": "b1_stairs",
+      "voice": "narrator"
+    },
+    {
+      "start": 1.916,
+      "end": 3.823,
+      "text": "You take the stairs.",
+      "shot": "b1_stairs",
+      "voice": "narrator"
+    },
+    {
+      "start": 3.973,
+      "end": 5.428,
+      "text": "Floor nine.",
+      "shot": "b2_descent",
+      "voice": "narrator"
+    },
+    {
+      "start": 5.478,
+      "end": 6.968,
+      "text": "Floor eight.",
+      "shot": "b2_descent",
+      "voice": "narrator"
+    },
+    {
+      "start": 7.018,
+      "end": 8.541,
+      "text": "Floor seven.",
+      "shot": "b2_descent",
+      "voice": "narrator"
+    },
+    {
+      "start": 8.742,
+      "end": 10.053,
+      "text": "Then the sign says\u2026",
+      "shot": "b2_descent",
+      "voice": "narrator"
+    },
+    {
+      "start": 10.073,
+      "end": 11.662,
+      "text": "floor nine. Again.",
+      "shot": "b2_descent",
+      "voice": "narrator"
+    },
+    {
+      "start": 11.962,
+      "end": 12.902,
+      "text": "Someone is waiting",
+      "shot": "b3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 12.922,
+      "end": 14.301,
+      "text": "on the landing.",
+      "shot": "b3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 14.351,
+      "end": 15.042,
+      "text": "A courier.",
+      "shot": "b3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 15.062,
+      "end": 16.183,
+      "text": "No face.",
+      "shot": "b3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 16.383,
+      "end": 17.323,
+      "text": "Holding a parcel",
+      "shot": "b4_parcel",
+      "voice": "narrator"
+    },
+    {
+      "start": 17.343,
+      "end": 18.949,
+      "text": "with your name on it.",
+      "shot": "b4_parcel",
+      "voice": "narrator"
+    },
+    {
+      "start": 18.999,
+      "end": 20.642,
+      "text": "Dated tomorrow.",
+      "shot": "b4_parcel",
+      "voice": "narrator"
+    },
+    {
+      "start": 21.042,
+      "end": 21.822,
+      "text": "Further down,",
+      "shot": "b5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 21.842,
+      "end": 23.232,
+      "text": "in the dark\u2026",
+      "shot": "b5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 23.272,
+      "end": 25.174,
+      "text": "something switches on.",
+      "shot": "b5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 25.574,
+      "end": 27.379,
+      "text": "A: take the parcel.",
+      "shot": "b6_choice",
+      "voice": "narrator"
+    },
+    {
+      "start": 27.479,
+      "end": 29.433,
+      "text": "B: keep going down.",
+      "shot": "b6_choice",
+      "voice": "narrator"
+    },
+    {
+      "start": 29.633,
+      "end": 30.194,
+      "text": "You decide",
+      "shot": "b6_choice",
+      "voice": "narrator"
+    },
+    {
+      "start": 30.214,
+      "end": 31.91,
+      "text": "what happens next.",
+      "shot": "b6_choice",
+      "voice": "narrator"
+    }
+  ],
+  "sfx": [
+    {
+      "id": "light_on",
+      "file": "audio/sfx/light_on.wav",
+      "start": 0.0,
+      "volume": 0.3
+    },
+    {
+      "id": "door_open",
+      "file": "audio/sfx/door_open.wav",
+      "start": 2.216,
+      "volume": 0.45
+    },
+    {
+      "id": "footsteps",
+      "file": "audio/sfx/footsteps.wav",
+      "start": 3.773,
+      "volume": 0.4
+    },
+    {
+      "id": "footsteps",
+      "file": "audio/sfx/footsteps.wav",
+      "start": 7.018,
+      "volume": 0.35
+    },
+    {
+      "id": "light_on",
+      "file": "audio/sfx/light_on.wav",
+      "start": 9.923,
+      "volume": 0.35
+    },
+    {
+      "id": "rustle",
+      "file": "audio/sfx/rustle.wav",
+      "start": 16.283,
+      "volume": 0.4
+    },
+    {
+      "id": "robot_wake",
+      "file": "audio/sfx/robot_wake.wav",
+      "start": 23.522,
+      "volume": 0.45
+    },
+    {
+      "id": "robot_beep",
+      "file": "audio/sfx/robot_beep.wav",
+      "start": 27.679,
+      "volume": 0.35
+    },
+    {
+      "id": "light_on",
+      "file": "audio/sfx/light_on.wav",
+      "start": 35.46,
+      "volume": 0.25
+    }
+  ],
+  "whisper_model": "small.en",
+  "transcripts": {
+    "b1_stairs": "You chose B. You take the stairs.",
+    "b2_descent": "Floor 9. Floor 8. Floor 7. Then the sign says, Floor 9 again.",
+    "b3_courier": "Someone is waiting on the landing. A courier, no face.",
+    "b4_parcel": "holding a parcel with your name on it. Dated tomorrow.",
+    "b5_robot": "further down in the dark. Something switches on.",
+    "b6_choice": "A. Take the parcel. B. Keep going down. You decide what happens next."
+  }
+}

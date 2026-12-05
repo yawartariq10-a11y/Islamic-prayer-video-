@@ -1,25 +1,22 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {FPS, ramp, sfxTimes, shotDef, timing} from './lib';
+import {ep, FPS, ramp, sfxTimes, shotDef, timing, TimedShot} from './lib';
 import {Desk} from './scenes/Desk';
 import {Playback} from './scenes/Playback';
 import {Lift} from './scenes/Lift';
 import {Leaving} from './scenes/Leaving';
 import {Choice} from './scenes/Choice';
+import {CallScene, CourierHall, Descent, LandingCourier, ParcelScene, RobotDark, RobotLift, StairDoor} from './scenes/Part2';
 import {ABEndCard, Captions, Labels} from './components/Overlays';
 import {Finish} from './components/Atmosphere';
 
 const f = (s: number) => Math.round(s * FPS);
 
-/** Renders one shot by its scene type. t is local seconds. */
-const ShotView: React.FC<{index: number}> = ({index}) => {
-  const frame = useCurrentFrame();
-  const shot = timing.shots[index];
-  const t = frame / FPS;
-  const vib = sfxTimes('vibrate', shot.start, shot.start + shot.duration).map((s) => s - shot.start);
+/** Draws a shot's scene at local time t (t may be negative: the end card plays shot 1 just before it starts). */
+export const Scene: React.FC<{shot: TimedShot; t: number; vib: number[]}> = ({shot, t, vib}) => {
   switch (shot.scene) {
     case 'voicemail':
-      return <Desk t={t} vibStarts={vib} push={ramp(t, 0, shot.duration)} />;
+      return <Desk t={t} vibStarts={vib} push={t >= 0 ? ramp(t, 0, shot.duration) : 0} />;
     case 'playback':
       return <Playback t={t} shot={shot} />;
     case 'leaving':
@@ -28,47 +25,76 @@ const ShotView: React.FC<{index: number}> = ({index}) => {
       return <Lift t={t} shot={shot} />;
     case 'choice':
       return <Choice t={t} shot={shot} vibStarts={vib} />;
-    case 'endcard': {
-      // background is shot 1's desk on a clock that reaches 0 on the last frame, so the loop is seamless
-      const def = shotDef(shot.id);
-      const loopOut = def.loop_out ?? 0.7;
-      const td = t - shot.duration;
-      const p = ramp(t, 0, 0.45);
-      const out = ramp(t, shot.duration - loopOut, shot.duration - 0.1);
-      return (
-        <AbsoluteFill>
-          <Desk t={td} vibStarts={vib.map((s) => s - shot.duration)} push={0} />
-          <AbsoluteFill style={{background: 'rgba(4,6,20,0.9)', opacity: p * (1 - out)}} />
-          <ABEndCard t={t} p={p} out={out} />
-        </AbsoluteFill>
-      );
-    }
+    case 'call':
+      return <CallScene t={t} shot={shot} vibStarts={vib} />;
+    case 'courier_hall':
+      return <CourierHall t={t} shot={shot} />;
+    case 'parcel':
+      return <ParcelScene t={t} shot={shot} />;
+    case 'robot_lift':
+      return <RobotLift t={t} shot={shot} />;
+    case 'stairdoor':
+      return <StairDoor t={t} shot={shot} />;
+    case 'descent':
+      return <Descent t={t} shot={shot} />;
+    case 'landing_courier':
+      return <LandingCourier t={t} shot={shot} />;
+    case 'robot_dark':
+      return <RobotDark t={t} shot={shot} />;
     default:
       return null;
   }
 };
 
+/** Renders one shot. The end card's background is shot 1 on a clock that reaches 0 on the last frame, so the loop is seamless. */
+const ShotView: React.FC<{index: number}> = ({index}) => {
+  const frame = useCurrentFrame();
+  const shot = timing.shots[index];
+  const t = frame / FPS;
+  const vib = sfxTimes('vibrate', shot.start, shot.start + shot.duration).map((s) => s - shot.start);
+  if (shot.scene !== 'endcard') return <Scene shot={shot} t={t} vib={vib} />;
+  const def = shotDef(shot.id);
+  const loopOut = def.loop_out ?? 0.7;
+  const td = t - shot.duration;
+  const p = ramp(t, 0, 0.45);
+  const out = ramp(t, shot.duration - loopOut, shot.duration - 0.1);
+  return (
+    <AbsoluteFill>
+      <Scene shot={timing.shots[0]} t={td} vib={vib.map((s) => s - shot.duration)} />
+      <AbsoluteFill style={{background: 'rgba(4,6,20,0.9)', opacity: p * (1 - out)}} />
+      <ABEndCard t={t} p={p} out={out} />
+    </AbsoluteFill>
+  );
+};
+
 export const Episode: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  const s2 = timing.shots.find((s) => s.scene === 'playback');
-  const s3 = timing.shots.find((s) => s.scene === 'lift')!;
-  const s4 = timing.shots.find((s) => s.scene === 'choice')!;
-  const series = s2 ? ramp(t, s2.start + 0.3, s2.start + 0.8) * (1 - ramp(t, s2.start + 3.6, s2.start + 4.2)) : 0;
+  // series tag: episode.json series_tag {shot, from, to}, else during the playback shot (Part 1)
+  const tag = ep.series_tag as {shot: string; from: number; to: number} | undefined;
+  const tagShot = tag ? timing.shots.find((s) => s.id === tag.shot) : timing.shots.find((s) => s.scene === 'playback');
+  const [tf, tt] = tag ? [tag.from, tag.to] : [0.3, 3.6];
+  const series = tagShot ? ramp(t, tagShot.start + tf, tagShot.start + tf + 0.5) * (1 - ramp(t, tagShot.start + tt, tagShot.start + tt + 0.6)) : 0;
 
-  // ambience: rain/room bed except in the hallway; a near-silence just before the lift reveal
-  const silence = (time: number) => 1 - 0.85 * (ramp(time, s3.start, s3.start + 0.1) - ramp(time, s3.start + 0.75, s3.start + 1.0));
-  // hallway bed from the moment the front door opens (bridge shot) until the A/B split
-  const hallStart = sfxTimes('door_open')[0] ?? s3.start;
-  const inHall = (time: number) => time >= hallStart && time < s4.start;
-  const roomVol = (fr: number) => {
-    const time = fr / FPS;
-    return (inHall(time) ? 0.02 : time >= s4.start && time < s4.start + s4.duration ? 0.14 : 0.2) * silence(time);
-  };
-  const hallVol = (fr: number) => {
-    const time = fr / FPS;
-    return (inHall(time) ? 0.26 : time >= s4.start && time < s4.start + s4.duration ? 0.1 : 0) * silence(time);
-  };
+  const amb = ep.ambience as {room: number; hall: number} | undefined;
+  let roomVol: (fr: number) => number;
+  let hallVol: (fr: number) => number;
+  if (amb) {
+    // Part 2: the corridor/stairwell bed throughout, a little room tone under it
+    roomVol = () => amb.room;
+    hallVol = () => amb.hall;
+  } else {
+    // Part 1: rain/room bed except in the hallway; a near-silence just before the lift reveal
+    const s3 = timing.shots.find((s) => s.scene === 'lift')!;
+    const s4 = timing.shots.find((s) => s.scene === 'choice')!;
+    const silence = (time: number) => 1 - 0.85 * (ramp(time, s3.start, s3.start + 0.1) - ramp(time, s3.start + 0.75, s3.start + 1.0));
+    // hallway bed from the moment the front door opens (bridge shot) until the A/B split
+    const hallStart = sfxTimes('door_open')[0] ?? s3.start;
+    const inHall = (time: number) => time >= hallStart && time < s4.start;
+    const inChoice = (time: number) => time >= s4.start && time < s4.start + s4.duration;
+    roomVol = (fr) => (inHall(fr / FPS) ? 0.02 : inChoice(fr / FPS) ? 0.14 : 0.2) * silence(fr / FPS);
+    hallVol = (fr) => (inHall(fr / FPS) ? 0.26 : inChoice(fr / FPS) ? 0.1 : 0) * silence(fr / FPS);
+  }
 
   return (
     <AbsoluteFill style={{background: '#04050d'}}>
@@ -82,8 +108,8 @@ export const Episode: React.FC = () => {
       <Finish t={t} />
 
       {/* audio: beds, narration (voice upfront), effects */}
-      <Audio src={staticFile('audio/amb_room.wav')} volume={roomVol} />
-      <Audio src={staticFile('audio/amb_hall.wav')} volume={hallVol} />
+      <Audio src={staticFile('audio/sfx/amb_room.wav')} volume={roomVol} />
+      <Audio src={staticFile('audio/sfx/amb_hall.wav')} volume={hallVol} />
       {timing.shots
         .filter((s) => s.vo_file)
         .map((s) => (

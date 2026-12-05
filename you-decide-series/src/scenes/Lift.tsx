@@ -3,12 +3,12 @@ import {C, ep, FONT_LED, ramp, sfxTimes, TimedShot} from '../lib';
 import {Character} from '../components/Atmosphere';
 
 /* One-point-perspective corridor in a 1080×1920 viewBox. Back wall: x 300–780, y 560–1180. */
-const BW = {x0: 300, x1: 780, y0: 560, y1: 1180};
-const LIFT = {x0: 400, x1: 680, y0: 760, y1: 1180};
-const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+export const BW = {x0: 300, x1: 780, y0: 560, y1: 1180};
+export const LIFT = {x0: 400, x1: 680, y0: 760, y1: 1180};
+export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 // point on the right wall at depth u (0 = frame edge, 1 = back wall) and height v (0 = ceiling, 1 = floor)
-const rw = (u: number, v: number): [number, number] => [lerp(1080, BW.x1, u), lerp(lerp(0, BW.y0, u), lerp(1920, BW.y1, u), v)];
-const lw = (u: number, v: number): [number, number] => [lerp(0, BW.x0, u), lerp(lerp(0, BW.y0, u), lerp(1920, BW.y1, u), v)];
+export const rw = (u: number, v: number): [number, number] => [lerp(1080, BW.x1, u), lerp(lerp(0, BW.y0, u), lerp(1920, BW.y1, u), v)];
+export const lw = (u: number, v: number): [number, number] => [lerp(0, BW.x0, u), lerp(lerp(0, BW.y0, u), lerp(1920, BW.y1, u), v)];
 const poly = (pts: [number, number][]) => pts.map((p) => p.join(',')).join(' ');
 
 /** LED wall clock. */
@@ -98,6 +98,63 @@ const Corridor: React.FC<{t: number; flicker: number; stairLight: number; clock:
 };
 
 /**
+ * The hallway and lift as one SVG (1080×1920 viewBox). open: lift doors 0..1. Used by the Part 1 lift
+ * shot and the Part 2 hallway shots, so the corridor never changes between episodes.
+ */
+export const HallwaySvg: React.FC<{t: number; open: number; flicker?: number; stairLight?: number}> = ({t, open, flicker = 1, stairLight = 0}) => {
+  const w2 = (LIFT.x1 - LIFT.x0) / 2;
+  const car = {x0: 432, x1: 648, y0: 790, y1: 1150}; // lift car's mirrored back wall
+  const ahead = ep.lift.clock_inside;
+  return (
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <clipPath id="liftClip">
+          <rect x={LIFT.x0} y={LIFT.y0} width={LIFT.x1 - LIFT.x0} height={LIFT.y1 - LIFT.y0} />
+        </clipPath>
+        <clipPath id="mirrorClip">
+          <rect x={car.x0} y={car.y0} width={car.x1 - car.x0} height={car.y1 - car.y0} />
+        </clipPath>
+        <linearGradient id="steel" x1="0" x2="1">
+          <stop offset="0" stopColor="#59607f" />
+          <stop offset="0.5" stopColor="#8a90b0" />
+          <stop offset="1" stopColor="#4b5170" />
+        </linearGradient>
+        <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="rgba(205,210,255,0.55)" />
+          <stop offset="1" stopColor="rgba(205,210,255,0)" />
+        </linearGradient>
+      </defs>
+      <Corridor t={t} flicker={flicker} stairLight={stairLight} clock={{text: ep.lift.clock_outside, color: '#e9ecff'}} />
+      {/* lift frame */}
+      <rect x={LIFT.x0 - 18} y={LIFT.y0 - 18} width={LIFT.x1 - LIFT.x0 + 36} height={LIFT.y1 - LIFT.y0 + 18} fill="#2b3150" stroke="#6b7298" strokeWidth={3} />
+      {/* lift interior + mirror reflection (same corridor, empty, clock at 12:01) */}
+      <g clipPath="url(#liftClip)">
+        <rect x={LIFT.x0} y={LIFT.y0} width={LIFT.x1 - LIFT.x0} height={LIFT.y1 - LIFT.y0} fill="#2a2f52" />
+        <polygon points={poly([[LIFT.x0, LIFT.y1], [LIFT.x1, LIFT.y1], [car.x1, car.y1], [car.x0, car.y1]])} fill="#3b4170" />
+        <polygon points={poly([[LIFT.x0, LIFT.y0], [LIFT.x1, LIFT.y0], [car.x1, car.y0], [car.x0, car.y0]])} fill="#e4e7ff" opacity={0.9} />
+        <g clipPath="url(#mirrorClip)">
+          <g transform={`translate(${car.x0 + (car.x1 - car.x0) / 2 - 540 * 0.2},${car.y0 - 4}) scale(0.2)`}>
+            <Corridor t={t} flicker={1} stairLight={0} clock={{text: ahead, color: C.amber}} />
+          </g>
+          <rect x={car.x0} y={car.y0} width={car.x1 - car.x0} height={car.y1 - car.y0} fill="rgba(160,170,255,0.10)" />
+          {/* the reflected clock reads 12:01: shown large enough to read once the camera is close */}
+          <Clock x={480} y={812} w={120} text={ahead} color={C.amber} glow={1.6} />
+          <line x1={car.x0 + 30} y1={car.y0} x2={car.x0 + 90} y2={car.y1} stroke="rgba(255,255,255,0.08)" strokeWidth={10} />
+        </g>
+        {/* sliding doors */}
+        <rect x={LIFT.x0 - open * w2} y={LIFT.y0} width={w2} height={LIFT.y1 - LIFT.y0} fill="url(#steel)" stroke="#3a4060" strokeWidth={2} />
+        <rect x={LIFT.x0 + w2 + open * w2} y={LIFT.y0} width={w2} height={LIFT.y1 - LIFT.y0} fill="url(#steel)" stroke="#3a4060" strokeWidth={2} />
+      </g>
+      {/* call button + floor indicator */}
+      <rect x={LIFT.x1 + 30} y={960} width={22} height={44} rx={6} fill="#1a1e38" stroke="#6b7298" />
+      <circle cx={LIFT.x1 + 41} cy={982} r={6} fill={open > 0 ? '#e9ecff' : '#4a5078'} />
+      {/* light spilling out of the lift onto the corridor floor */}
+      <polygon points={poly([[LIFT.x0, LIFT.y1], [LIFT.x1, LIFT.y1], [LIFT.x1 + 260, 1920], [LIFT.x0 - 260, 1920]])} fill="url(#spill)" opacity={open * 0.55} />
+    </svg>
+  );
+};
+
+/**
  * Hallway → lift. The doors part during the first line; inside, the mirror shows the same hallway, empty,
  * with its clock at 12:01 (amber). The figure, seen from behind, is not in the reflection.
  */
@@ -107,58 +164,11 @@ export const Lift: React.FC<{t: number; shot: TimedShot}> = ({t, shot}) => {
   const push = ramp(t, 0, shot.duration);
   const cam = 1 + 1.25 * push; // camera push toward the lift
   const flicker = Math.sin(t * 23) > 0.6 && Math.sin(t * 3.1) > 0.2 ? 0.25 : 1;
-  const w2 = (LIFT.x1 - LIFT.x0) / 2;
-  const car = {x0: 432, x1: 648, y0: 790, y1: 1150}; // lift car's mirrored back wall
-  const ahead = ep.lift.clock_inside;
   const charScale = 1 + (cam - 1) * 0.6;
   return (
     <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: '#05060f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${cam})`, transformOrigin: '540px 950px'}}>
-        <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
-          <defs>
-            <clipPath id="liftClip">
-              <rect x={LIFT.x0} y={LIFT.y0} width={LIFT.x1 - LIFT.x0} height={LIFT.y1 - LIFT.y0} />
-            </clipPath>
-            <clipPath id="mirrorClip">
-              <rect x={car.x0} y={car.y0} width={car.x1 - car.x0} height={car.y1 - car.y0} />
-            </clipPath>
-            <linearGradient id="steel" x1="0" x2="1">
-              <stop offset="0" stopColor="#59607f" />
-              <stop offset="0.5" stopColor="#8a90b0" />
-              <stop offset="1" stopColor="#4b5170" />
-            </linearGradient>
-            <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="rgba(205,210,255,0.55)" />
-              <stop offset="1" stopColor="rgba(205,210,255,0)" />
-            </linearGradient>
-          </defs>
-          <Corridor t={t} flicker={flicker} stairLight={0} clock={{text: ep.lift.clock_outside, color: '#e9ecff'}} />
-          {/* lift frame */}
-          <rect x={LIFT.x0 - 18} y={LIFT.y0 - 18} width={LIFT.x1 - LIFT.x0 + 36} height={LIFT.y1 - LIFT.y0 + 18} fill="#2b3150" stroke="#6b7298" strokeWidth={3} />
-          {/* lift interior + mirror reflection (same corridor, empty, clock at 12:01) */}
-          <g clipPath="url(#liftClip)">
-            <rect x={LIFT.x0} y={LIFT.y0} width={LIFT.x1 - LIFT.x0} height={LIFT.y1 - LIFT.y0} fill="#2a2f52" />
-            <polygon points={poly([[LIFT.x0, LIFT.y1], [LIFT.x1, LIFT.y1], [car.x1, car.y1], [car.x0, car.y1]])} fill="#3b4170" />
-            <polygon points={poly([[LIFT.x0, LIFT.y0], [LIFT.x1, LIFT.y0], [car.x1, car.y0], [car.x0, car.y0]])} fill="#e4e7ff" opacity={0.9} />
-            <g clipPath="url(#mirrorClip)">
-              <g transform={`translate(${car.x0 + (car.x1 - car.x0) / 2 - 540 * 0.2},${car.y0 - 4}) scale(0.2)`}>
-                <Corridor t={t} flicker={1} stairLight={0} clock={{text: ahead, color: C.amber}} />
-              </g>
-              <rect x={car.x0} y={car.y0} width={car.x1 - car.x0} height={car.y1 - car.y0} fill="rgba(160,170,255,0.10)" />
-              {/* the reflected clock reads 12:01: shown large enough to read once the camera is close */}
-              <Clock x={480} y={812} w={120} text={ahead} color={C.amber} glow={1.6} />
-              <line x1={car.x0 + 30} y1={car.y0} x2={car.x0 + 90} y2={car.y1} stroke="rgba(255,255,255,0.08)" strokeWidth={10} />
-            </g>
-            {/* sliding doors */}
-            <rect x={LIFT.x0 - open * w2} y={LIFT.y0} width={w2} height={LIFT.y1 - LIFT.y0} fill="url(#steel)" stroke="#3a4060" strokeWidth={2} />
-            <rect x={LIFT.x0 + w2 + open * w2} y={LIFT.y0} width={w2} height={LIFT.y1 - LIFT.y0} fill="url(#steel)" stroke="#3a4060" strokeWidth={2} />
-          </g>
-          {/* call button + floor indicator */}
-          <rect x={LIFT.x1 + 30} y={960} width={22} height={44} rx={6} fill="#1a1e38" stroke="#6b7298" />
-          <circle cx={LIFT.x1 + 41} cy={982} r={6} fill={open > 0 ? '#e9ecff' : '#4a5078'} />
-          {/* light spilling out of the lift onto the corridor floor */}
-          <polygon points={poly([[LIFT.x0, LIFT.y1], [LIFT.x1, LIFT.y1], [LIFT.x1 + 260, 1920], [LIFT.x0 - 260, 1920]])} fill="url(#spill)" opacity={open * 0.55} />
-        </svg>
+        <HallwaySvg t={t} open={open} flicker={flicker} />
       </div>
       {/* figure from behind, foreground: parallax faster than the corridor */}
       <div style={{position: 'absolute', inset: 0, transform: `translateX(${-push * 430}px) scale(${charScale})`, transformOrigin: '150px 1920px'}}>

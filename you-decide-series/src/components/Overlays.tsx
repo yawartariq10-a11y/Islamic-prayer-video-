@@ -1,5 +1,8 @@
 import React from 'react';
 import {C, ep, FONT_DISPLAY, FONT_UI, ramp, timing} from '../lib';
+
+/** "PART 2A" if the episode has a part label, else "EP 01". */
+export const partLabel = () => (ep.part_label as string | undefined) ?? `EP ${String(ep.episode).padStart(2, '0')}`;
 import {CAPTION_SHADOW, CAPTION_STYLES} from './captionStyles';
 
 /** Burned-in captions from src/generated/timing.json (real audio timing). No background box. */
@@ -37,7 +40,7 @@ export const CaptionText: React.FC<{text: string; start: number; t: number; y: n
 export const Labels: React.FC<{t: number; showSeries?: number}> = ({showSeries = 0}) =>
   showSeries > 0 ? (
     <div style={{position: 'absolute', left: 56, top: 200, fontFamily: FONT_UI, opacity: showSeries, fontSize: 20, fontWeight: 700, letterSpacing: 2.2, color: C.violet}}>
-      {ep.series} <span style={{color: 'rgba(238,240,255,0.7)'}}>· EP {String(ep.episode).padStart(2, '0')}</span>
+      {ep.series} <span style={{color: 'rgba(238,240,255,0.7)'}}>· {partLabel()}</span>
     </div>
   ) : null;
 
@@ -56,7 +59,7 @@ export const ABEndCard: React.FC<{t: number; p: number; out: number}> = ({p, out
   return (
     <div style={{position: 'absolute', inset: 0, opacity: vis}}>
       <div style={{position: 'absolute', left: 64, top: 330, fontFamily: FONT_UI, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: 'rgba(238,240,255,0.75)'}}>
-        EP {String(ep.episode).padStart(2, '0')} · {ep.title}
+        {partLabel()} · {ep.title}
       </div>
       <div style={{position: 'absolute', left: 64, top: 380, fontFamily: FONT_DISPLAY, fontSize: 120, lineHeight: 0.92, color: C.ink, letterSpacing: 1}}>
         WHAT DO

@@ -1,0 +1,356 @@
+{
+  "series": "YOU DECIDE WHAT HAPPENS NEXT",
+  "episode": 2,
+  "code": "ep02b",
+  "part_label": "PART 2B",
+  "title": "FLOOR NINE",
+  "cover_text": "THE STAIRS DON'T END",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "Kokoro-82M v1.0 (Apache-2.0), via kokoro-onnx",
+    "blend": {
+      "am_michael": 0.6,
+      "am_onyx": 0.4
+    },
+    "speed": 0.95,
+    "lang": "en-us",
+    "note": "Blend of two built-in Kokoro voice presets. Not modelled on any real person or creator."
+  },
+  "palette": {
+    "navy": "#070b1f",
+    "navy_mid": "#121a3d",
+    "violet": "#8b7bff",
+    "violet_deep": "#4b3bb8",
+    "ink": "#eef0ff",
+    "amber": "#ffb238"
+  },
+  "phone": {
+    "time_now": "11:59",
+    "date_now": "Friday, 5 December",
+    "caller_name": "Me",
+    "caller_label": "mobile",
+    "number": "+1 (555) 0199",
+    "voicemail_stamp": "Tomorrow · 12:01 AM",
+    "voicemail_length": "0:07",
+    "voicemail_transcript": [
+      "Don't call this number back.",
+      "Whatever you do, take the stairs."
+    ]
+  },
+  "lift": {
+    "clock_outside": "11:59",
+    "clock_inside": "12:01"
+  },
+  "captions": {
+    "y": 1200,
+    "center_x": 470,
+    "max_width": 840,
+    "min_words": 2,
+    "max_words": 6,
+    "style": "oswald",
+    "color": "#FFB238",
+    "highlight_color": "#FFFFFF"
+  },
+  "previously": "Part 1: at 11:59 a voicemail from your own number, dated tomorrow, said: don't call back, take the stairs. You called the lift anyway; its reflection showed 12:01. Then 'Me' called.",
+  "series_tag": {
+    "shot": "b1_stairs",
+    "from": 0.3,
+    "to": 3.4
+  },
+  "thumbnail": {
+    "shot": "b2_descent",
+    "caption": "floor nine. Again.",
+    "offset": 0.5,
+    "foreground": {
+      "who": "courier",
+      "side": "right"
+    },
+    "shift": 600
+  },
+  "shots": [
+    {
+      "id": "b1_stairs",
+      "scene": "stairdoor",
+      "beat": "The stairwell door from Part 1. The light is on; the door swings open onto dark stairs.",
+      "camera": "Push toward the door as it opens.",
+      "lead_in": 0.3,
+      "tail": 0.3,
+      "lines": [
+        {
+          "display": "You chose B.",
+          "tts": "You chose B.",
+          "pause_after": 0.35
+        },
+        {
+          "display": "You take the stairs.",
+          "tts": "You take the stairs.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "light_on",
+          "at": 0.0,
+          "volume": 0.3
+        },
+        {
+          "id": "door_open",
+          "caption": "You take the stairs.",
+          "offset": 0.3,
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "b2_descent",
+      "scene": "descent",
+      "beat": "Down the stairwell. Painted floor numbers: 9, 8, 7… then the next landing says 9 again, in amber.",
+      "camera": "Behind the figure going down; a hard flicker on each new floor.",
+      "lead_in": 0.2,
+      "tail": 0.45,
+      "floors": [
+        {
+          "caption": "Floor nine.",
+          "n": "9"
+        },
+        {
+          "caption": "Floor eight.",
+          "n": "8"
+        },
+        {
+          "caption": "Floor seven.",
+          "n": "7"
+        },
+        {
+          "caption": "floor nine. Again.",
+          "n": "9",
+          "amber": true
+        }
+      ],
+      "lines": [
+        {
+          "display": "Floor nine.",
+          "tts": "Floor nine.",
+          "pause_after": 0.4
+        },
+        {
+          "display": "Floor eight.",
+          "tts": "Floor eight.",
+          "pause_after": 0.4
+        },
+        {
+          "display": "Floor seven.",
+          "tts": "Floor seven.",
+          "pause_after": 0.55
+        },
+        {
+          "display": "Then the sign says… | floor nine. Again.",
+          "tts": "Then the sign says... floor nine. Again.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "footsteps",
+          "at": 0.0,
+          "volume": 0.4
+        },
+        {
+          "id": "footsteps",
+          "caption": "Floor seven.",
+          "offset": 0.0,
+          "volume": 0.35
+        },
+        {
+          "id": "light_on",
+          "caption": "floor nine. Again.",
+          "offset": -0.15,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "b3_courier",
+      "scene": "landing_courier",
+      "beat": "On the landing below, the faceless courier is waiting, holding a parcel.",
+      "camera": "From the top of the flight, over the figure; slow push down to the courier.",
+      "lead_in": 0.2,
+      "tail": 0.35,
+      "lines": [
+        {
+          "display": "Someone is waiting | on the landing.",
+          "tts": "Someone is waiting on the landing.",
+          "pause_after": 0.4
+        },
+        {
+          "display": "A courier. | No face.",
+          "tts": "A courier... No face.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "b4_parcel",
+      "scene": "parcel",
+      "beat": "Close-up: gloved hands hold out the parcel. The label: TO: YOU · FLAT 9C · DELIVER: TOMORROW 12:01 AM.",
+      "camera": "Slow push into the label.",
+      "lead_in": 0.2,
+      "tail": 0.35,
+      "lines": [
+        {
+          "display": "Holding a parcel | with your name on it.",
+          "tts": "Holding a parcel with your name on it.",
+          "pause_after": 0.4
+        },
+        {
+          "display": "Dated tomorrow.",
+          "tts": "Dated tomorrow.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "rustle",
+          "at": 0.1,
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "b5_robot",
+      "scene": "robot_dark",
+      "beat": "Below, in the dark at the foot of the stairs, a small amber visor switches on and turns toward them.",
+      "camera": "Looking down into the dark; the visor glow reveals the robot.",
+      "lead_in": 0.4,
+      "tail": 0.45,
+      "lines": [
+        {
+          "display": "Further down, | in the dark…",
+          "tts": "Further down... in the dark...",
+          "pause_after": 0.35
+        },
+        {
+          "display": "something switches on.",
+          "tts": "something switches on.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "robot_wake",
+          "caption": "something switches on.",
+          "offset": 0.25,
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "b6_choice",
+      "scene": "choice",
+      "beat": "Split frame. A: the parcel. B: the stairs going down, the robot waiting below.",
+      "camera": "Two equal panels.",
+      "lead_in": 0.3,
+      "tail": 0.45,
+      "caption_y": 960,
+      "lines": [
+        {
+          "display": "A: take the parcel.",
+          "tts": "A. Take the parcel.",
+          "pause_after": 0.45
+        },
+        {
+          "display": "B: keep going down.",
+          "tts": "B. Keep going down.",
+          "pause_after": 0.55
+        },
+        {
+          "display": "You decide | what happens next.",
+          "tts": "You decide what happens next.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "robot_beep",
+          "caption": "B: keep going down.",
+          "offset": 0.2,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "b7_endcard",
+      "scene": "endcard",
+      "beat": "A and B cards, then back to the opening frame for the loop.",
+      "camera": "Opening framing under the cards.",
+      "duration": 4.0,
+      "loop_out": 0.55,
+      "lines": [],
+      "sfx": [
+        {
+          "id": "light_on",
+          "at": 3.45,
+          "volume": 0.25
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "key": "A",
+      "label": "TAKE THE PARCEL",
+      "panel": "parcel"
+    },
+    {
+      "key": "B",
+      "label": "KEEP GOING DOWN",
+      "panel": "robot_dark"
+    }
+  ],
+  "end_card": {
+    "cta": "Comment A or B.",
+    "sub": "Winner decides Part 3."
+  },
+  "continuity": {
+    "character": "Same young adult throughout, from the hoodie character sheet (reference/hoodie_character_sheet.png): charcoal hoodie, charcoal cargo trousers, dark curly hair, violet zip pull and sneakers. Only ever seen from behind, as a silhouette, or as hands. Never show the face.",
+    "phone": "One phone: black frame, rounded corners, navy-to-violet wallpaper. Clock 11:59 before the lift. Caller 'Me (mobile)', +1 (555) 0199 (a 555-01xx fiction number).",
+    "amber_rule": "In the picture, amber is reserved for 'tomorrow': the voicemail timestamp and the 12:01 clock in the lift reflection. Captions are amber too, with the word 'tomorrow' picked out in white.",
+    "room": "Bedroom desk by a rain-streaked window, city bokeh outside, cold violet window light, phone glow as the practical light.",
+    "hallway": "Navy corridor, cold ceiling panels, brushed-steel lift at the end with a white 11:59 clock above. The stairwell door is beside the lift, with a STAIRS sign and its own caged light.",
+    "time": "Story starts at 11:59. The lift reflection reads 12:01. The voicemail is stamped Tomorrow · 12:01 AM.",
+    "courier": "Courier (reference/courier_character_sheet.png): royal-blue hooded coat with amber arm band, brown satchel, dark gloves and boots. The hood holds only darkness: no face, ever. Carries a kraft parcel with a violet strap.",
+    "robot": "Robot (reference/robot_character_sheet.png): small navy-and-cream tracked robot, curled antennas, glowing amber visor slit. Its amber visor follows the rule: amber means 'tomorrow'.",
+    "parcel": "Parcel label: TO: YOU · FLAT 9C. DELIVER: TOMORROW 12:01 AM (amber). The same parcel in both branches."
+  },
+  "posting": {
+    "caption": "You voted B, so you took the stairs… 9, 8, 7… and then 9 again. 🚪⏳ Part 2B of YOU DECIDE WHAT HAPPENS NEXT. Take the parcel, or keep going down? Comment A or B: the winner becomes Part 3.",
+    "hashtags": [
+      "#youdecide",
+      "#interactivestory",
+      "#choosethestory",
+      "#shortfilm",
+      "#mystery",
+      "#aifiction"
+    ],
+    "pinned_comment": "🗳️ VOTE: A = take the parcel 📦  |  B = keep going down ⬇️  Reply with just A or B. Most votes decides Part 3.",
+    "notes": [
+      "Post this version if B (take the stairs) won the Part 1 vote."
+    ]
+  },
+  "parcel": {
+    "label": [
+      "TO: YOU",
+      "FLAT 9C",
+      "DELIVER: TOMORROW · 12:01 AM"
+    ]
+  },
+  "ambience": {
+    "room": 0.03,
+    "hall": 0.24
+  }
+}

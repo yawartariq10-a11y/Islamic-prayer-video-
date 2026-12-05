@@ -5,24 +5,54 @@ import {Cover} from './Cover';
 import {FontCompare} from './FontCompare';
 import {Thumbnail} from './Thumbnail';
 import {FontGate} from './Fonts';
-import {ep, timing} from './lib';
+import {FPS, H, setEpisode, W} from './lib';
+import {EPISODES, EpisodeId} from './episodes';
 
-const EpisodeWithFonts: React.FC = () => (
-  <FontGate>
-    <Episode />
-  </FontGate>
-);
-const CoverWithFonts: React.FC = () => (
-  <FontGate>
-    <Cover />
-  </FontGate>
-);
+type P = {id: EpisodeId};
+// setEpisode runs in the body, before any child renders, so the whole tree reads this episode.
+const EpisodeComp: React.FC<P> = ({id}) => {
+  setEpisode(id);
+  return (
+    <FontGate>
+      <Episode />
+    </FontGate>
+  );
+};
+const ThumbComp: React.FC<P> = ({id}) => {
+  setEpisode(id);
+  return (
+    <FontGate>
+      <Thumbnail />
+    </FontGate>
+  );
+};
+const CoverComp: React.FC<P> = ({id}) => {
+  setEpisode(id);
+  return (
+    <FontGate>
+      <Cover />
+    </FontGate>
+  );
+};
+const FontCompareComp: React.FC<P> = ({id}) => {
+  setEpisode(id);
+  return (
+    <FontGate>
+      <FontCompare />
+    </FontGate>
+  );
+};
 
+/** Compositions per episode: <id> (the video), <id>-thumbnail, <id>-cover. */
 export const Root: React.FC = () => (
   <>
-    <Composition id="Episode" component={EpisodeWithFonts} durationInFrames={timing.total_frames} fps={ep.format.fps} width={ep.format.width} height={ep.format.height} />
-    <Still id="Cover" component={CoverWithFonts} width={ep.format.width} height={ep.format.height} />
-    <Still id="Thumbnail" component={() => (<FontGate><Thumbnail /></FontGate>)} width={ep.format.width} height={ep.format.height} />
-    <Still id="FontCompare" component={() => (<FontGate><FontCompare /></FontGate>)} width={ep.format.width} height={ep.format.height} />
+    {(Object.keys(EPISODES) as EpisodeId[]).map((id) => (
+      <React.Fragment key={id}>
+        <Composition id={id} component={EpisodeComp} defaultProps={{id}} durationInFrames={EPISODES[id].timing.total_frames} fps={FPS} width={W} height={H} />
+        <Still id={`${id}-thumbnail`} component={ThumbComp} defaultProps={{id}} width={W} height={H} />
+        <Still id={`${id}-cover`} component={CoverComp} defaultProps={{id}} width={W} height={H} />
+      </React.Fragment>
+    ))}
+    <Still id="FontCompare" component={FontCompareComp} defaultProps={{id: 'ep01' as EpisodeId}} width={W} height={H} />
   </>
 );

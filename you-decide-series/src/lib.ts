@@ -1,7 +1,6 @@
-import episodeJson from '../episode.json';
-import timingJson from './generated/timing.json';
+import {EPISODES, EpisodeId} from './episodes';
 
-export type Line = {display: string; tts: string; pause_after: number};
+export type Line = {display: string; tts: string; pause_after: number; voice?: 'narrator' | 'phone'};
 export type Shot = {
   id: string;
   scene: string;
@@ -14,7 +13,8 @@ export type Shot = {
   caption_y?: number;
   lines: Line[];
 };
-export type Episode = typeof episodeJson & {shots: Shot[]};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Episode = typeof EPISODES.ep01.ep & {shots: Shot[]; code?: string; part_label?: string; thumbnail?: {shot: string; t: number}; [k: string]: any};
 export type TimedShot = {
   id: string;
   scene: string;
@@ -25,7 +25,7 @@ export type TimedShot = {
   vo_duration?: number;
   lines?: {start: number; end: number}[];
 };
-export type Caption = {start: number; end: number; text: string; shot: string};
+export type Caption = {start: number; end: number; text: string; shot: string; voice?: string};
 export type Sfx = {id: string; file: string; start: number; volume: number};
 export type Timing = {
   fps: number;
@@ -36,12 +36,23 @@ export type Timing = {
   sfx: Sfx[];
 };
 
-export const ep = episodeJson as unknown as Episode;
-export const timing = timingJson as unknown as Timing;
-export const C = ep.palette;
-export const FPS = ep.format.fps;
-export const W = ep.format.width;
-export const H = ep.format.height;
+/*
+ * The episode being rendered. These are live bindings: each composition calls setEpisode(id)
+ * before its children render, and every module that imports ep / timing / C sees that episode.
+ */
+export let epId: EpisodeId = 'ep01';
+export let ep = EPISODES.ep01.ep as unknown as Episode;
+export let timing = EPISODES.ep01.timing as unknown as Timing;
+export let C = ep.palette;
+export const setEpisode = (id: EpisodeId) => {
+  epId = id;
+  ep = EPISODES[id].ep as unknown as Episode;
+  timing = EPISODES[id].timing as unknown as Timing;
+  C = ep.palette;
+};
+export const FPS = 30;
+export const W = 1080;
+export const H = 1920;
 
 export const shotById = (id: string) => timing.shots.find((s) => s.id === id)!;
 export const shotDef = (id: string) => ep.shots.find((s) => s.id === id)!;

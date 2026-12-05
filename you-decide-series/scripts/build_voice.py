@@ -5,9 +5,12 @@
    then the same voice chain and a single loudness gain are applied to all of them.
 3. Whisper word timestamps on each shot WAV place the caption chunk boundaries ("|" in
    `display`), so captions follow the actual read.
-4. Writes src/generated/timing.json (shots, captions, sfx, total length) and out/<name>.srt.
+4. Writes src/generated/<episode>/timing.json (shots, captions, sfx, total length) and out/<episode>/<name>.srt.
 
-Usage: python3 scripts/build_voice.py [--whisper-model small.en]
+A line with "voice": "phone" is the caller's voice: same narrator preset, band-limited and lightly
+crushed like a phone line, with a bed of line static.
+
+Usage: python3 scripts/build_voice.py --episode ep02a [--whisper-model small.en] [--use-existing-vo]
 """
 import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
@@ -15,11 +18,18 @@ import numpy as np
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parent.parent
-EP = json.loads((ROOT / "episode.json").read_text())
-AUDIO = ROOT / "public/audio"
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--episode", default="ep01", help="folder name under episodes/")
+_ap.add_argument("--whisper-model", default="small.en")
+_ap.add_argument("--use-existing-vo", action="store_true",
+                 help="skip TTS: use your own public/audio/<episode>/vo_<shot id>.wav files; line timing comes from Whisper")
+ARGS = _ap.parse_args()
+EPID = ARGS.episode
+EP = json.loads((ROOT / "episodes" / EPID / "episode.json").read_text())
+AUDIO = ROOT / "public/audio" / EPID
 BUILD = ROOT / "build"
-GEN = ROOT / "src/generated"
-OUT = ROOT / "out"
+GEN = ROOT / "src/generated" / EPID
+OUT = ROOT / "out" / EPID
 for d in (AUDIO, BUILD / "tts", GEN, OUT):
     d.mkdir(parents=True, exist_ok=True)
 SR = 48000
@@ -30,7 +40,11 @@ def run(cmd):
     return subprocess.run(cmd, check=True, capture_output=True, text=True)
 
 
-def tts_line(text, kokoro, voice_style, cfg):
+PHONE_CHAIN = ("highpass=f=320,lowpass=f=3300,acompressor=threshold=-24dB:ratio=6:attack=3:release=60,"
+               "acrusher=bits=10:mix=0.25:mode=log,equalizer=f=1800:t=q:w=1:g=4")
+
+
+def tts_line(text, kokoro, voice_style, cfg, voice="narrator"):
     key = hashlib.sha1(json.dumps([text, cfg["blend"], cfg["speed"], cfg["lang"]]).encode()).hexdigest()[:16]
     raw = BUILD / "tts" / f"{key}.wav"
     if not raw.exists():
@@ -43,12 +57,21 @@ def tts_line(text, kokoro, voice_style, cfg):
              "highpass=f=70,bass=g=2.5:f=140,equalizer=f=3200:t=q:w=1.2:g=1.5,"
              "equalizer=f=7500:t=q:w=2:g=-2,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,"
              "aresample=48000", "-ac", "1", str(proc)])
+    if voice == "phone":
+        ph = BUILD / "tts" / f"{key}_phone.wav"
+        if not ph.exists():
+            run(["ffmpeg", "-y", "-v", "error", "-i", str(proc), "-af", PHONE_CHAIN, "-ar", "48000", "-ac", "1", str(ph)])
+        proc = ph
     a, _ = sf.read(proc)
     # trim silence at both ends (keep 30 ms of air)
     thr = 10 ** (-45 / 20) * np.max(np.abs(a))
     idx = np.where(np.abs(a) > thr)[0]
     pad = int(0.03 * SR)
-    return a[max(idx[0] - pad, 0): min(idx[-1] + pad, len(a))]
+    a = a[max(idx[0] - pad, 0): min(idx[-1] + pad, len(a))]
+    if voice == "phone":  # faint line static under the caller
+        rng = np.random.default_rng(len(a))
+        a = a + rng.standard_normal(len(a)) * 0.004
+    return a
 
 
 def loudness(path):
@@ -63,11 +86,7 @@ def norm_word(w):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--whisper-model", default="small.en")
-    ap.add_argument("--use-existing-vo", action="store_true",
-                    help="skip TTS: use your own public/audio/vo_<shot id>.wav files; line timing comes from Whisper")
-    args = ap.parse_args()
+    args = ARGS
     if args.use_existing_vo:
         return existing_vo(args)
 
@@ -84,7 +103,7 @@ def main():
         parts, lines = [], []
         cur = 0
         for ln in shot["lines"]:
-            a = tts_line(ln["tts"], kokoro, style, cfg)
+            a = tts_line(ln["tts"], kokoro, style, cfg, ln.get("voice", "narrator"))
             lines.append({"start": cur / SR, "end": (cur + len(a)) / SR})
             parts.append(a)
             cur += len(a)
@@ -161,7 +180,7 @@ def finish(args, shot_audio):
             vo_dur = len(a) / SR
             lead = shot.get("lead_in", 0.3)
             dur = lead + vo_dur + shot.get("tail", 0.5)
-            entry.update(vo_file=f"audio/vo_{sid}.wav", vo_start=round(t0 + lead, 3), vo_duration=round(vo_dur, 3))
+            entry.update(vo_file=f"audio/{EPID}/vo_{sid}.wav", vo_start=round(t0 + lead, 3), vo_duration=round(vo_dur, 3))
             words = words_by_shot[sid]
             abs_lines = []
             wi = 0
@@ -201,7 +220,7 @@ def finish(args, shot_audio):
                     if not (cap["min_words"] <= nwords <= cap["max_words"]) and not c.startswith(("A:", "B:")):
                         print(f"  ! caption '{c}' has {nwords} words")
                     captions.append({"start": round(t0 + lead + s, 3), "end": round(t0 + lead + e, 3),
-                                     "text": c, "shot": sid})
+                                     "text": c, "shot": sid, "voice": ln.get("voice", "narrator")})
             entry["lines"] = abs_lines
         else:
             dur = shot["duration"]
@@ -214,7 +233,7 @@ def finish(args, shot_audio):
                 at = anchor + fx.get("offset", 0)
             else:
                 at = t0 + fx["at"]
-            sfx.append({"id": fx["id"], "file": f"audio/{fx['id']}.wav", "start": round(at, 3),
+            sfx.append({"id": fx["id"], "file": f"audio/sfx/{fx['id']}.wav", "start": round(at, 3),
                         "volume": fx.get("volume", 0.5)})
         timeline.append(entry)
         t0 += dur
@@ -228,9 +247,9 @@ def finish(args, shot_audio):
         ms = int(round(x * 1000))
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
     srt = "\n".join(f"{i}\n{ts(c['start'])} --> {ts(c['end'])}\n{c['text']}\n" for i, c in enumerate(captions, 1))
-    name = f"ep{EP['episode']:02d}_{EP['title'].lower().replace(' ', '_')}"
+    name = f"{EPID}_" + re.sub(r"[^a-z0-9]+", "_", EP["title"].lower()).strip("_")
     (OUT / f"{name}.srt").write_text(srt)
-    print(f"total {t0:.2f}s, {len(captions)} captions -> src/generated/timing.json, out/{name}.srt")
+    print(f"total {t0:.2f}s, {len(captions)} captions -> src/generated/{EPID}/timing.json, out/{EPID}/{name}.srt")
 
 
 if __name__ == "__main__":

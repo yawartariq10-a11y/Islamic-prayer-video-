@@ -7,7 +7,7 @@
       "id": "s1_voicemail",
       "scene": "voicemail",
       "start": 0.0,
-      "vo_file": "audio/vo_s1_voicemail.wav",
+      "vo_file": "audio/ep01/vo_s1_voicemail.wav",
       "vo_start": 0.35,
       "vo_duration": 6.226,
       "lines": [
@@ -30,7 +30,7 @@
       "id": "s2_playback",
       "scene": "playback",
       "start": 6.876,
-      "vo_file": "audio/vo_s2_playback.wav",
+      "vo_file": "audio/ep01/vo_s2_playback.wav",
       "vo_start": 7.076,
       "vo_duration": 6.618,
       "lines": [
@@ -53,7 +53,7 @@
       "id": "s2b_leaving",
       "scene": "leaving",
       "start": 14.044,
-      "vo_file": "audio/vo_s2b_leaving.wav",
+      "vo_file": "audio/ep01/vo_s2b_leaving.wav",
       "vo_start": 14.244,
       "vo_duration": 6.131,
       "lines": [
@@ -76,7 +76,7 @@
       "id": "s3_lift",
       "scene": "lift",
       "start": 20.625,
-      "vo_file": "audio/vo_s3_lift.wav",
+      "vo_file": "audio/ep01/vo_s3_lift.wav",
       "vo_start": 21.575,
       "vo_duration": 5.086,
       "lines": [
@@ -95,7 +95,7 @@
       "id": "s4_choice",
       "scene": "choice",
       "start": 27.161,
-      "vo_file": "audio/vo_s4_choice.wav",
+      "vo_file": "audio/ep01/vo_s4_choice.wav",
       "vo_start": 27.511,
       "vo_duration": 5.958,
       "lines": [
@@ -126,211 +126,234 @@
       "start": 0.35,
       "end": 1.91,
       "text": "At 11:59,",
-      "shot": "s1_voicemail"
+      "shot": "s1_voicemail",
+      "voice": "narrator"
     },
     {
       "start": 1.93,
       "end": 3.891,
       "text": "your phone gets a voicemail.",
-      "shot": "s1_voicemail"
+      "shot": "s1_voicemail",
+      "voice": "narrator"
     },
     {
       "start": 3.941,
       "end": 5.182,
       "text": "From you.",
-      "shot": "s1_voicemail"
+      "shot": "s1_voicemail",
+      "voice": "narrator"
     },
     {
       "start": 5.282,
       "end": 6.926,
       "text": "Dated tomorrow.",
-      "shot": "s1_voicemail"
+      "shot": "s1_voicemail",
+      "voice": "narrator"
     },
     {
       "start": 7.076,
       "end": 7.776,
       "text": "It only says",
-      "shot": "s2_playback"
+      "shot": "s2_playback",
+      "voice": "narrator"
     },
     {
       "start": 7.796,
       "end": 9.139,
       "text": "two things:",
-      "shot": "s2_playback"
+      "shot": "s2_playback",
+      "voice": "narrator"
     },
     {
       "start": 9.239,
       "end": 9.796,
       "text": "don't call",
-      "shot": "s2_playback"
+      "shot": "s2_playback",
+      "voice": "narrator"
     },
     {
       "start": 9.816,
       "end": 11.284,
       "text": "this number back,",
-      "shot": "s2_playback"
+      "shot": "s2_playback",
+      "voice": "narrator"
     },
     {
       "start": 11.384,
       "end": 12.676,
       "text": "and whatever you do,",
-      "shot": "s2_playback"
+      "shot": "s2_playback",
+      "voice": "narrator"
     },
     {
       "start": 12.696,
       "end": 14.044,
       "text": "take the stairs.",
-      "shot": "s2_playback"
+      "shot": "s2_playback",
+      "voice": "narrator"
     },
     {
       "start": 14.244,
       "end": 16.014,
       "text": "It has to be a prank.",
-      "shot": "s2b_leaving"
+      "shot": "s2b_leaving",
+      "voice": "narrator"
     },
     {
       "start": 16.054,
       "end": 16.964,
       "text": "You grab your keys",
-      "shot": "s2b_leaving"
+      "shot": "s2b_leaving",
+      "voice": "narrator"
     },
     {
       "start": 16.984,
       "end": 18.28,
       "text": "and head out.",
-      "shot": "s2b_leaving"
+      "shot": "s2b_leaving",
+      "voice": "narrator"
     },
     {
       "start": 18.33,
       "end": 19.304,
       "text": "And out of habit,",
-      "shot": "s2b_leaving"
+      "shot": "s2b_leaving",
+      "voice": "narrator"
     },
     {
       "start": 19.324,
       "end": 20.725,
       "text": "you call the lift.",
-      "shot": "s2b_leaving"
+      "shot": "s2b_leaving",
+      "voice": "narrator"
     },
     {
       "start": 21.575,
       "end": 23.482,
       "text": "Then the lift opens.",
-      "shot": "s3_lift"
+      "shot": "s3_lift",
+      "voice": "narrator"
     },
     {
       "start": 23.782,
       "end": 24.715,
       "text": "The clock inside",
-      "shot": "s3_lift"
+      "shot": "s3_lift",
+      "voice": "narrator"
     },
     {
       "start": 24.735,
       "end": 25.495,
       "text": "is already",
-      "shot": "s3_lift"
+      "shot": "s3_lift",
+      "voice": "narrator"
     },
     {
       "start": 25.515,
       "end": 27.011,
       "text": "two minutes ahead.",
-      "shot": "s3_lift"
+      "shot": "s3_lift",
+      "voice": "narrator"
     },
     {
       "start": 27.511,
       "end": 29.22,
       "text": "A: answer the call.",
-      "shot": "s4_choice"
+      "shot": "s4_choice",
+      "voice": "narrator"
     },
     {
       "start": 29.32,
       "end": 31.342,
       "text": "B: take the stairs.",
-      "shot": "s4_choice"
+      "shot": "s4_choice",
+      "voice": "narrator"
     },
     {
       "start": 31.542,
       "end": 32.131,
       "text": "You decide",
-      "shot": "s4_choice"
+      "shot": "s4_choice",
+      "voice": "narrator"
     },
     {
       "start": 32.151,
       "end": 33.819,
       "text": "what happens next.",
-      "shot": "s4_choice"
+      "shot": "s4_choice",
+      "voice": "narrator"
     }
   ],
   "sfx": [
     {
       "id": "vibrate",
-      "file": "audio/vibrate.wav",
+      "file": "audio/sfx/vibrate.wav",
       "start": 0.0,
       "volume": 0.55
     },
     {
       "id": "vibrate",
-      "file": "audio/vibrate.wav",
+      "file": "audio/sfx/vibrate.wav",
       "start": 1.6,
       "volume": 0.4
     },
     {
       "id": "tap",
-      "file": "audio/tap.wav",
+      "file": "audio/sfx/tap.wav",
       "start": 6.926,
       "volume": 0.35
     },
     {
       "id": "keys",
-      "file": "audio/keys.wav",
+      "file": "audio/sfx/keys.wav",
       "start": 16.304,
       "volume": 0.4
     },
     {
       "id": "door_open",
-      "file": "audio/door_open.wav",
+      "file": "audio/sfx/door_open.wav",
       "start": 17.034,
       "volume": 0.45
     },
     {
       "id": "button",
-      "file": "audio/button.wav",
+      "file": "audio/sfx/button.wav",
       "start": 19.624,
       "volume": 0.5
     },
     {
       "id": "chime",
-      "file": "audio/chime.wav",
+      "file": "audio/sfx/chime.wav",
       "start": 21.375,
       "volume": 0.45
     },
     {
       "id": "doors",
-      "file": "audio/doors.wav",
+      "file": "audio/sfx/doors.wav",
       "start": 21.575,
       "volume": 0.35
     },
     {
       "id": "vibrate",
-      "file": "audio/vibrate.wav",
+      "file": "audio/sfx/vibrate.wav",
       "start": 27.161,
       "volume": 0.45
     },
     {
       "id": "light_on",
-      "file": "audio/light_on.wav",
+      "file": "audio/sfx/light_on.wav",
       "start": 27.411,
       "volume": 0.4
     },
     {
       "id": "vibrate",
-      "file": "audio/vibrate.wav",
+      "file": "audio/sfx/vibrate.wav",
       "start": 28.861,
       "volume": 0.35
     },
     {
       "id": "vibrate",
-      "file": "audio/vibrate.wav",
+      "file": "audio/sfx/vibrate.wav",
       "start": 37.419,
       "volume": 0.55
     }

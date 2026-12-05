@@ -1,0 +1,362 @@
+{
+  "series": "YOU DECIDE WHAT HAPPENS NEXT",
+  "episode": 2,
+  "code": "ep02a",
+  "part_label": "PART 2A",
+  "title": "DON'T OPEN IT",
+  "cover_text": "IT WAS MY OWN VOICE",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "Kokoro-82M v1.0 (Apache-2.0), via kokoro-onnx",
+    "blend": {
+      "am_michael": 0.6,
+      "am_onyx": 0.4
+    },
+    "speed": 0.95,
+    "lang": "en-us",
+    "note": "Blend of two built-in Kokoro voice presets. Not modelled on any real person or creator."
+  },
+  "palette": {
+    "navy": "#070b1f",
+    "navy_mid": "#121a3d",
+    "violet": "#8b7bff",
+    "violet_deep": "#4b3bb8",
+    "ink": "#eef0ff",
+    "amber": "#ffb238"
+  },
+  "phone": {
+    "time_now": "11:59",
+    "date_now": "Friday, 5 December",
+    "caller_name": "Me",
+    "caller_label": "mobile",
+    "number": "+1 (555) 0199",
+    "voicemail_stamp": "Tomorrow · 12:01 AM",
+    "voicemail_length": "0:07",
+    "voicemail_transcript": [
+      "Don't call this number back.",
+      "Whatever you do, take the stairs."
+    ]
+  },
+  "lift": {
+    "clock_outside": "11:59",
+    "clock_inside": "12:01"
+  },
+  "captions": {
+    "y": 1200,
+    "center_x": 470,
+    "max_width": 840,
+    "min_words": 2,
+    "max_words": 6,
+    "style": "oswald",
+    "color": "#FFB238",
+    "highlight_color": "#FFFFFF"
+  },
+  "previously": "Part 1: at 11:59 a voicemail from your own number, dated tomorrow, said: don't call back, take the stairs. You called the lift anyway; its reflection showed 12:01. Then 'Me' called.",
+  "series_tag": {
+    "shot": "a1_answer",
+    "from": 0.3,
+    "to": 3.4
+  },
+  "thumbnail": {
+    "shot": "a5_robot",
+    "caption": "and something",
+    "offset": 1.0,
+    "foreground": {
+      "who": "courier",
+      "side": "left"
+    }
+  },
+  "shots": [
+    {
+      "id": "a1_answer",
+      "scene": "call",
+      "beat": "Over the shoulder: the incoming call from \"Me\". They answer; the screen flips to an active call.",
+      "camera": "Behind the right shoulder, slow push toward the phone.",
+      "phase": "answer",
+      "lead_in": 0.3,
+      "tail": 0.3,
+      "lines": [
+        {
+          "display": "You chose A.",
+          "tts": "You chose A.",
+          "pause_after": 0.35
+        },
+        {
+          "display": "You answer.",
+          "tts": "You answer.",
+          "pause_after": 0.5
+        },
+        {
+          "display": "Static… then your own voice.",
+          "tts": "Static... then... your own voice.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "vibrate",
+          "at": 0.0,
+          "volume": 0.4
+        },
+        {
+          "id": "call_connect",
+          "caption": "You answer.",
+          "offset": 0.35,
+          "volume": 0.5
+        },
+        {
+          "id": "static",
+          "caption": "Static… then your own voice.",
+          "offset": -0.1,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "a2_voice",
+      "scene": "call",
+      "beat": "Close on the active call. The caller, their own voice through a phone line, gives the warning.",
+      "camera": "Tight on the phone; the waveform moves with the caller.",
+      "phase": "oncall",
+      "lead_in": 0.2,
+      "tail": 0.35,
+      "lines": [
+        {
+          "display": "“Don’t get | in the lift.”",
+          "tts": "Don't get in the lift.",
+          "pause_after": 0.4,
+          "voice": "phone"
+        },
+        {
+          "display": "“Wait for the courier.”",
+          "tts": "Wait for the courier.",
+          "pause_after": 0.45,
+          "voice": "phone"
+        },
+        {
+          "display": "“And don’t open | what they bring you.”",
+          "tts": "And don't open what they bring you.",
+          "pause_after": 0,
+          "voice": "phone"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "a3_courier",
+      "scene": "courier_hall",
+      "beat": "Hallway. The lift doors slide shut on the empty reflection. The stairwell door opens; the faceless courier walks toward them.",
+      "camera": "Behind the figure; the courier grows as they approach along the right wall.",
+      "lead_in": 0.25,
+      "tail": 0.35,
+      "lines": [
+        {
+          "display": "The lift doors close.",
+          "tts": "The lift doors close.",
+          "pause_after": 0.35
+        },
+        {
+          "display": "Footsteps on the stairs.",
+          "tts": "Footsteps on the stairs.",
+          "pause_after": 0.45
+        },
+        {
+          "display": "A courier. | No face.",
+          "tts": "A courier... No face.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "doors",
+          "at": 0.1,
+          "volume": 0.35
+        },
+        {
+          "id": "footsteps",
+          "caption": "Footsteps on the stairs.",
+          "offset": -0.2,
+          "volume": 0.45
+        },
+        {
+          "id": "door_open",
+          "caption": "A courier.",
+          "offset": -0.5,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "a4_parcel",
+      "scene": "parcel",
+      "beat": "Close-up: gloved hands hold out the parcel. The label: TO: YOU · FLAT 9C · DELIVER: TOMORROW 12:01 AM.",
+      "camera": "Slow push into the label.",
+      "lead_in": 0.2,
+      "tail": 0.35,
+      "lines": [
+        {
+          "display": "A parcel | with your name on it.",
+          "tts": "A parcel with your name on it.",
+          "pause_after": 0.4
+        },
+        {
+          "display": "Dated tomorrow.",
+          "tts": "Dated tomorrow.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "rustle",
+          "at": 0.1,
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "a5_robot",
+      "scene": "robot_lift",
+      "beat": "The lift chimes again. The doors open and the small robot rolls out, its amber visor switching on.",
+      "camera": "Low angle on the lift; the robot rolls toward camera.",
+      "lead_in": 0.2,
+      "tail": 0.45,
+      "lines": [
+        {
+          "display": "Then the lift | opens again…",
+          "tts": "Then the lift opens again...",
+          "pause_after": 0.4
+        },
+        {
+          "display": "and something | rolls out.",
+          "tts": "and something rolls out.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "chime",
+          "at": 0.0,
+          "volume": 0.4
+        },
+        {
+          "id": "doors",
+          "at": 0.35,
+          "volume": 0.3
+        },
+        {
+          "id": "robot_wake",
+          "caption": "and something",
+          "offset": 0.2,
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "a6_choice",
+      "scene": "choice",
+      "beat": "Split frame. A: the parcel. B: the robot, waiting.",
+      "camera": "Two equal panels.",
+      "lead_in": 0.3,
+      "tail": 0.45,
+      "caption_y": 960,
+      "lines": [
+        {
+          "display": "A: open the parcel.",
+          "tts": "A. Open the parcel.",
+          "pause_after": 0.45
+        },
+        {
+          "display": "B: follow the robot.",
+          "tts": "B. Follow the robot.",
+          "pause_after": 0.55
+        },
+        {
+          "display": "You decide | what happens next.",
+          "tts": "You decide what happens next.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "robot_beep",
+          "caption": "B: follow the robot.",
+          "offset": 0.2,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "a7_endcard",
+      "scene": "endcard",
+      "beat": "A and B cards, then back to the opening frame for the loop.",
+      "camera": "Opening framing under the cards.",
+      "duration": 4.0,
+      "loop_out": 0.55,
+      "lines": [],
+      "sfx": [
+        {
+          "id": "vibrate",
+          "at": 3.45,
+          "volume": 0.4
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "key": "A",
+      "label": "OPEN THE PARCEL",
+      "panel": "parcel"
+    },
+    {
+      "key": "B",
+      "label": "FOLLOW THE ROBOT",
+      "panel": "robot"
+    }
+  ],
+  "end_card": {
+    "cta": "Comment A or B.",
+    "sub": "Winner decides Part 3."
+  },
+  "continuity": {
+    "character": "Same young adult throughout, from the hoodie character sheet (reference/hoodie_character_sheet.png): charcoal hoodie, charcoal cargo trousers, dark curly hair, violet zip pull and sneakers. Only ever seen from behind, as a silhouette, or as hands. Never show the face.",
+    "phone": "One phone: black frame, rounded corners, navy-to-violet wallpaper. Clock 11:59 before the lift. Caller 'Me (mobile)', +1 (555) 0199 (a 555-01xx fiction number).",
+    "amber_rule": "In the picture, amber is reserved for 'tomorrow': the voicemail timestamp and the 12:01 clock in the lift reflection. Captions are amber too, with the word 'tomorrow' picked out in white.",
+    "room": "Bedroom desk by a rain-streaked window, city bokeh outside, cold violet window light, phone glow as the practical light.",
+    "hallway": "Navy corridor, cold ceiling panels, brushed-steel lift at the end with a white 11:59 clock above. The stairwell door is beside the lift, with a STAIRS sign and its own caged light.",
+    "time": "Story starts at 11:59. The lift reflection reads 12:01. The voicemail is stamped Tomorrow · 12:01 AM.",
+    "courier": "Courier (reference/courier_character_sheet.png): royal-blue hooded coat with amber arm band, brown satchel, dark gloves and boots. The hood holds only darkness: no face, ever. Carries a kraft parcel with a violet strap.",
+    "robot": "Robot (reference/robot_character_sheet.png): small navy-and-cream tracked robot, curled antennas, glowing amber visor slit. Its amber visor follows the rule: amber means 'tomorrow'.",
+    "parcel": "Parcel label: TO: YOU · FLAT 9C. DELIVER: TOMORROW 12:01 AM (amber). The same parcel in both branches."
+  },
+  "posting": {
+    "caption": "You voted A, so you answered… and it was your own voice. 📞⏳ Part 2A of YOU DECIDE WHAT HAPPENS NEXT. Open the parcel, or follow the robot? Comment A or B: the winner becomes Part 3.",
+    "hashtags": [
+      "#youdecide",
+      "#interactivestory",
+      "#choosethestory",
+      "#shortfilm",
+      "#mystery",
+      "#aifiction"
+    ],
+    "pinned_comment": "🗳️ VOTE: A = open the parcel 📦  |  B = follow the robot 🤖  Reply with just A or B. Most votes decides Part 3.",
+    "notes": [
+      "Post this version if A (answer the call) won the Part 1 vote."
+    ]
+  },
+  "parcel": {
+    "label": [
+      "TO: YOU",
+      "FLAT 9C",
+      "DELIVER: TOMORROW · 12:01 AM"
+    ]
+  },
+  "ambience": {
+    "room": 0.03,
+    "hall": 0.24
+  }
+}

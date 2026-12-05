@@ -1,0 +1,389 @@
+{
+  "fps": 30,
+  "total": 37.32,
+  "total_frames": 1120,
+  "shots": [
+    {
+      "id": "a1_answer",
+      "scene": "call",
+      "start": 0.0,
+      "vo_file": "audio/ep02a/vo_a1_answer.wav",
+      "vo_start": 0.3,
+      "vo_duration": 4.97,
+      "lines": [
+        {
+          "start": 0.3,
+          "end": 1.497
+        },
+        {
+          "start": 1.847,
+          "end": 2.8
+        },
+        {
+          "start": 3.3,
+          "end": 5.27
+        }
+      ],
+      "duration": 5.57
+    },
+    {
+      "id": "a2_voice",
+      "scene": "call",
+      "start": 5.57,
+      "vo_file": "audio/ep02a/vo_a2_voice.wav",
+      "vo_start": 5.77,
+      "vo_duration": 5.615,
+      "lines": [
+        {
+          "start": 5.77,
+          "end": 7.199
+        },
+        {
+          "start": 7.599,
+          "end": 8.977
+        },
+        {
+          "start": 9.427,
+          "end": 11.385
+        }
+      ],
+      "duration": 6.165
+    },
+    {
+      "id": "a3_courier",
+      "scene": "courier_hall",
+      "start": 11.735,
+      "vo_file": "audio/ep02a/vo_a3_courier.wav",
+      "vo_start": 11.985,
+      "vo_duration": 5.548,
+      "lines": [
+        {
+          "start": 11.985,
+          "end": 13.555
+        },
+        {
+          "start": 13.905,
+          "end": 15.6
+        },
+        {
+          "start": 16.05,
+          "end": 17.532
+        }
+      ],
+      "duration": 6.148
+    },
+    {
+      "id": "a4_parcel",
+      "scene": "parcel",
+      "start": 17.882,
+      "vo_file": "audio/ep02a/vo_a4_parcel.wav",
+      "vo_start": 18.082,
+      "vo_duration": 3.55,
+      "lines": [
+        {
+          "start": 18.082,
+          "end": 19.939
+        },
+        {
+          "start": 20.339,
+          "end": 21.632
+        }
+      ],
+      "duration": 4.1
+    },
+    {
+      "id": "a5_robot",
+      "scene": "robot_lift",
+      "start": 21.982,
+      "vo_file": "audio/ep02a/vo_a5_robot.wav",
+      "vo_start": 22.182,
+      "vo_duration": 3.857,
+      "lines": [
+        {
+          "start": 22.182,
+          "end": 24.089
+        },
+        {
+          "start": 24.489,
+          "end": 26.04
+        }
+      ],
+      "duration": 4.507
+    },
+    {
+      "id": "a6_choice",
+      "scene": "choice",
+      "start": 26.49,
+      "vo_file": "audio/ep02a/vo_a6_choice.wav",
+      "vo_start": 26.79,
+      "vo_duration": 6.081,
+      "lines": [
+        {
+          "start": 26.79,
+          "end": 28.351
+        },
+        {
+          "start": 28.801,
+          "end": 30.393
+        },
+        {
+          "start": 30.943,
+          "end": 32.87
+        }
+      ],
+      "duration": 6.831
+    },
+    {
+      "id": "a7_endcard",
+      "scene": "endcard",
+      "start": 33.32,
+      "duration": 4.0
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.3,
+      "end": 1.807,
+      "text": "You chose A.",
+      "shot": "a1_answer",
+      "voice": "narrator"
+    },
+    {
+      "start": 1.847,
+      "end": 3.15,
+      "text": "You answer.",
+      "shot": "a1_answer",
+      "voice": "narrator"
+    },
+    {
+      "start": 3.3,
+      "end": 5.62,
+      "text": "Static\u2026 then your own voice.",
+      "shot": "a1_answer",
+      "voice": "narrator"
+    },
+    {
+      "start": 5.77,
+      "end": 6.29,
+      "text": "\u201cDon\u2019t get",
+      "shot": "a2_voice",
+      "voice": "phone"
+    },
+    {
+      "start": 6.31,
+      "end": 7.549,
+      "text": "in the lift.\u201d",
+      "shot": "a2_voice",
+      "voice": "phone"
+    },
+    {
+      "start": 7.599,
+      "end": 9.327,
+      "text": "\u201cWait for the courier.\u201d",
+      "shot": "a2_voice",
+      "voice": "phone"
+    },
+    {
+      "start": 9.427,
+      "end": 10.25,
+      "text": "\u201cAnd don\u2019t open",
+      "shot": "a2_voice",
+      "voice": "phone"
+    },
+    {
+      "start": 10.27,
+      "end": 11.735,
+      "text": "what they bring you.\u201d",
+      "shot": "a2_voice",
+      "voice": "phone"
+    },
+    {
+      "start": 11.985,
+      "end": 13.865,
+      "text": "The lift doors close.",
+      "shot": "a3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 13.905,
+      "end": 15.95,
+      "text": "Footsteps on the stairs.",
+      "shot": "a3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 16.05,
+      "end": 16.745,
+      "text": "A courier.",
+      "shot": "a3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 16.765,
+      "end": 17.882,
+      "text": "No face.",
+      "shot": "a3_courier",
+      "voice": "narrator"
+    },
+    {
+      "start": 18.082,
+      "end": 18.622,
+      "text": "A parcel",
+      "shot": "a4_parcel",
+      "voice": "narrator"
+    },
+    {
+      "start": 18.642,
+      "end": 20.289,
+      "text": "with your name on it.",
+      "shot": "a4_parcel",
+      "voice": "narrator"
+    },
+    {
+      "start": 20.339,
+      "end": 21.982,
+      "text": "Dated tomorrow.",
+      "shot": "a4_parcel",
+      "voice": "narrator"
+    },
+    {
+      "start": 22.182,
+      "end": 22.882,
+      "text": "Then the lift",
+      "shot": "a5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 22.902,
+      "end": 24.439,
+      "text": "opens again\u2026",
+      "shot": "a5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 24.489,
+      "end": 25.002,
+      "text": "and something",
+      "shot": "a5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 25.022,
+      "end": 26.39,
+      "text": "rolls out.",
+      "shot": "a5_robot",
+      "voice": "narrator"
+    },
+    {
+      "start": 26.79,
+      "end": 28.701,
+      "text": "A: open the parcel.",
+      "shot": "a6_choice",
+      "voice": "narrator"
+    },
+    {
+      "start": 28.801,
+      "end": 30.743,
+      "text": "B: follow the robot.",
+      "shot": "a6_choice",
+      "voice": "narrator"
+    },
+    {
+      "start": 30.943,
+      "end": 31.51,
+      "text": "You decide",
+      "shot": "a6_choice",
+      "voice": "narrator"
+    },
+    {
+      "start": 31.53,
+      "end": 33.22,
+      "text": "what happens next.",
+      "shot": "a6_choice",
+      "voice": "narrator"
+    }
+  ],
+  "sfx": [
+    {
+      "id": "vibrate",
+      "file": "audio/sfx/vibrate.wav",
+      "start": 0.0,
+      "volume": 0.4
+    },
+    {
+      "id": "call_connect",
+      "file": "audio/sfx/call_connect.wav",
+      "start": 2.197,
+      "volume": 0.5
+    },
+    {
+      "id": "static",
+      "file": "audio/sfx/static.wav",
+      "start": 3.2,
+      "volume": 0.35
+    },
+    {
+      "id": "doors",
+      "file": "audio/sfx/doors.wav",
+      "start": 11.835,
+      "volume": 0.35
+    },
+    {
+      "id": "footsteps",
+      "file": "audio/sfx/footsteps.wav",
+      "start": 13.705,
+      "volume": 0.45
+    },
+    {
+      "id": "door_open",
+      "file": "audio/sfx/door_open.wav",
+      "start": 15.55,
+      "volume": 0.35
+    },
+    {
+      "id": "rustle",
+      "file": "audio/sfx/rustle.wav",
+      "start": 17.982,
+      "volume": 0.4
+    },
+    {
+      "id": "chime",
+      "file": "audio/sfx/chime.wav",
+      "start": 21.982,
+      "volume": 0.4
+    },
+    {
+      "id": "doors",
+      "file": "audio/sfx/doors.wav",
+      "start": 22.332,
+      "volume": 0.3
+    },
+    {
+      "id": "robot_wake",
+      "file": "audio/sfx/robot_wake.wav",
+      "start": 24.689,
+      "volume": 0.45
+    },
+    {
+      "id": "robot_beep",
+      "file": "audio/sfx/robot_beep.wav",
+      "start": 29.001,
+      "volume": 0.35
+    },
+    {
+      "id": "vibrate",
+      "file": "audio/sfx/vibrate.wav",
+      "start": 36.77,
+      "volume": 0.4
+    }
+  ],
+  "whisper_model": "small.en",
+  "transcripts": {
+    "a1_answer": "You chose A. You answer. Static then your own voice.",
+    "a2_voice": "Don't get in the lift. Wait for the courier. And don't open what they bring you.",
+    "a3_courier": "The lift doors close. Footsteps on the stairs. A courier, no face.",
+    "a4_parcel": "A parcel with your name on it. Dated tomorrow.",
+    "a5_robot": "Then the lift opens again, and something rolls out.",
+    "a6_choice": "A, open the parcel. B, follow the robot. You decide what happens next."
+  }
+}

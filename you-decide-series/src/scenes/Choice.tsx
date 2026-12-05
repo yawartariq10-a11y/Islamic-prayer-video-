@@ -2,9 +2,10 @@ import React from 'react';
 import {C, ep, FONT_DISPLAY, ramp, rand, TimedShot, vibration} from '../lib';
 import {Phone} from '../components/Phone';
 import {CityBokeh, RainGlass} from '../components/Atmosphere';
+import {PanelArt} from './Part2';
 
 /** Stairwell door with a caged bulkhead light that flickers on. Drawn in its own 1080×950 panel. */
-export const Stairwell: React.FC<{t: number; lightOn: number}> = ({t, lightOn}) => {
+export const Stairwell: React.FC<{t: number; lightOn: number; doorOpen?: number}> = ({t, lightOn, doorOpen = 0}) => {
   // flicker pattern while the tube catches, then steady
   const f = lightOn <= 0 ? 0 : lightOn >= 1 ? 1 : rand(Math.floor(t * 30), 9) > 0.45 ? lightOn : 0.1;
   return (
@@ -15,8 +16,17 @@ export const Stairwell: React.FC<{t: number; lightOn: number}> = ({t, lightOn}) 
       ))}
       {/* light cone */}
       <div style={{position: 'absolute', left: 30, top: 60, width: 560, height: 900, background: `radial-gradient(ellipse 50% 60% at 50% 0%, rgba(215,220,255,${0.42 * f}) 0%, rgba(160,150,255,${0.16 * f}) 45%, rgba(0,0,0,0) 80%)`}} />
+      {/* behind the door: the dark stairwell going down */}
+      {doorOpen > 0 ? (
+        <div style={{position: 'absolute', left: 130, top: 230, width: 340, height: 720, overflow: 'hidden', background: 'linear-gradient(180deg,#141a3e,#05060f 70%)'}}>
+          {Array.from({length: 9}).map((_, i) => (
+            <div key={i} style={{position: 'absolute', left: 40 + i * 22, right: -20, top: 330 + i * 46, height: 4, background: `rgba(190,195,255,${0.22 - i * 0.02})`}} />
+          ))}
+          <div style={{position: 'absolute', left: 30, top: 120, width: 260, height: 300, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(200,205,255,0.22), rgba(0,0,0,0) 70%)'}} />
+        </div>
+      ) : null}
       {/* door */}
-      <div style={{position: 'absolute', left: 130, top: 230, width: 340, height: 720, background: `linear-gradient(90deg, #2a3058, #3a4170 50%, #262b50)`, border: '6px solid #4c5482', borderBottom: 'none', boxShadow: `inset 0 0 60px rgba(0,0,0,0.5)`, filter: `brightness(${0.55 + 0.6 * f})`}}>
+      <div style={{position: 'absolute', left: 130, top: 230, width: 340, height: 720, transformOrigin: 'left center', transform: doorOpen ? `perspective(1400px) rotateY(${-72 * doorOpen}deg)` : undefined, background: `linear-gradient(90deg, #2a3058, #3a4170 50%, #262b50)`, border: '6px solid #4c5482', borderBottom: 'none', boxShadow: `inset 0 0 60px rgba(0,0,0,0.5)`, filter: `brightness(${0.55 + 0.6 * f})`}}>
         {/* wired-glass vision panel */}
         <div style={{position: 'absolute', left: 120, top: 70, width: 90, height: 170, background: `rgba(200,205,255,${0.12 + 0.25 * f})`, border: '5px solid #20254a', backgroundImage: 'repeating-linear-gradient(45deg, rgba(20,24,50,0.6) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(20,24,50,0.6) 0 2px, transparent 2px 18px)'}} />
         {/* push bar */}
@@ -78,6 +88,11 @@ export const Choice: React.FC<{t: number; shot: TimedShot; vibStarts: number[]}>
     <div style={{position: 'absolute', inset: 0, background: '#04050d'}}>
       {/* A: incoming call */}
       <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 950, overflow: 'hidden', filter: `brightness(${0.45 + 0.55 * aOn})`}}>
+        {(a as {panel?: string}).panel && (a as {panel?: string}).panel !== 'incoming' ? (
+          <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + 0.05 * push})`}}>
+            <PanelArt name={(a as {panel?: string}).panel!} t={t} />
+          </div>
+        ) : (
         <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + 0.05 * push})`}}>
           <CityBokeh t={t} w={1080} h={950} blur={22} seed={8} />
           <RainGlass t={t} w={1080} h={950} seed={9} density={0.6} blur={1} />
@@ -87,6 +102,7 @@ export const Choice: React.FC<{t: number; shot: TimedShot; vibStarts: number[]}>
             <Phone mode="incoming" t={t} style={{position: 'relative'}} />
           </div>
         </div>
+        )}
         <PanelLabel k={a.key} label={a.label} accent={C.violet} filled on={aOn} top={330} />
       </div>
       {/* seam */}
@@ -94,9 +110,15 @@ export const Choice: React.FC<{t: number; shot: TimedShot; vibStarts: number[]}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 959, height: 2, background: 'rgba(139,123,255,0.6)'}} />
       {/* B: stairwell */}
       <div style={{position: 'absolute', left: 0, top: 970, width: 1080, height: 950, overflow: 'hidden', filter: `brightness(${0.45 + 0.55 * bOn})`}}>
+        {(b as {panel?: string}).panel && (b as {panel?: string}).panel !== 'stairwell' ? (
+          <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + 0.05 * push})`, transformOrigin: '300px 300px'}}>
+            <PanelArt name={(b as {panel?: string}).panel!} t={t} />
+          </div>
+        ) : (
         <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + 0.05 * push})`, transformOrigin: '300px 300px'}}>
           <Stairwell t={t} lightOn={lightOn} />
         </div>
+        )}
         <PanelLabel k={b.key} label={b.label} accent="#cfd6ff" on={bOn} top={190} />
       </div>
     </div>

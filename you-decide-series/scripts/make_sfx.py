@@ -1,6 +1,6 @@
 """Synthesise every sound effect and ambience bed procedurally (original audio, no samples).
 
-Writes 48 kHz WAVs to public/audio/:
+Writes 48 kHz WAVs to public/audio/sfx/ (shared by every episode):
   vibrate.wav   phone buzzing on a wooden desk (two pulses)
   tap.wav       soft screen tap
   chime.wav     soft two-tone lift chime
@@ -15,7 +15,7 @@ import soundfile as sf
 from scipy import signal
 
 SR = 48000
-OUT = Path(__file__).resolve().parent.parent / "public/audio"
+OUT = Path(__file__).resolve().parent.parent / "public/audio/sfx"
 OUT.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(7)
 
@@ -186,3 +186,59 @@ cl = bandpass(rng.standard_normal(int(0.012 * SR)), 1500, 8000) * np.exp(-t(0.01
 press[: len(cl)] += cl
 beep = np.sin(2 * np.pi * 1318.5 * tt) * np.exp(-tt * 9) * (tt > 0.05) * 0.35
 write("button.wav", norm(fade(press + beep, 0.001, 0.1), 0.5))
+
+# ===== Episode 2 =====================================================================================
+# --- call_connect: two-tone "call connected" chirp -------------------------------------------------
+tt = t(0.45)
+cc = np.where(tt < 0.12, np.sin(2 * np.pi * 880 * tt), 0) + np.where((tt > 0.16) & (tt < 0.3), np.sin(2 * np.pi * 1320 * tt), 0)
+write("call_connect.wav", norm(lowpass(fade(cc, 0.003, 0.1), 3400), 0.4))
+
+# --- static: phone-line crackle swelling then settling ---------------------------------------------
+sd = 1.6
+tt = t(sd)
+st = bandpass(rng.standard_normal(len(tt)), 400, 3200) * 0.4
+crack = (rng.random(len(tt)) > 0.9985) * rng.uniform(-1, 1, len(tt))
+st += bandpass(crack, 800, 4000) * 3
+st *= np.clip(np.sin(np.pi * tt / sd), 0, 1) ** 0.5
+write("static.wav", norm(fade(st, 0.05, 0.3), 0.45))
+
+# --- footsteps: eight steps on concrete with stairwell slap-back ------------------------------------
+fd = 4.0
+steps = np.zeros(int(fd * SR))
+for k in range(8):
+    at = int((0.15 + k * 0.46 + rng.uniform(-0.03, 0.03)) * SR)
+    L = int(0.12 * SR)
+    tl = np.arange(L) / SR
+    heel = lowpass(rng.standard_normal(L), 900) * np.exp(-tl * 55) * 1.4
+    scuff = bandpass(rng.standard_normal(L), 1500, 5000) * np.exp(-tl * 30) * 0.25
+    s = (heel + scuff) * rng.uniform(0.75, 1.0)
+    steps[at: at + L] += s[: len(steps) - at]
+echo = np.zeros_like(steps)
+d1 = int(0.085 * SR)
+echo[d1:] = steps[:-d1] * 0.35
+write("footsteps.wav", norm(fade(steps + lowpass(echo, 1800), 0.01, 0.3), 0.55))
+
+# --- rustle: kraft paper / parcel handling ----------------------------------------------------------
+rd = 1.0
+tt = t(rd)
+rs = bandpass(rng.standard_normal(len(tt)), 1200, 7000)
+env = np.abs(np.convolve(rng.standard_normal(len(tt)) > 1.8, np.ones(int(0.03 * SR)) / (0.03 * SR), mode="same"))
+write("rustle.wav", norm(fade(rs * (0.15 + env * 3) * np.exp(-tt * 1.2), 0.02, 0.2), 0.45))
+
+# --- robot_wake: servo whirr rising, a soft power-on tone and two beeps -----------------------------
+wd = 1.6
+tt = t(wd)
+f = 180 + 520 * np.clip(tt / 0.7, 0, 1) ** 1.5
+servo = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.25 * np.exp(-((tt - 0.4) / 0.35) ** 2)
+servo = lowpass(servo, 2500)
+power = np.sin(2 * np.pi * (220 + 440 * np.clip(tt - 0.6, 0, 0.4) / 0.4) * tt) * ((tt > 0.6) & (tt < 1.05)) * 0.25
+b = np.zeros_like(tt)
+for at in (1.12, 1.3):
+    m = (tt > at) & (tt < at + 0.08)
+    b += np.sin(2 * np.pi * 1760 * tt) * m * 0.35
+write("robot_wake.wav", norm(fade(servo + power + b, 0.01, 0.15), 0.5))
+
+# --- robot_beep: two quick chirps --------------------------------------------------------------------
+tt = t(0.35)
+bb = np.sin(2 * np.pi * 1568 * tt) * (tt < 0.07) + np.sin(2 * np.pi * 2093 * tt) * ((tt > 0.12) & (tt < 0.19))
+write("robot_beep.wav", norm(fade(bb, 0.002, 0.05), 0.35))
