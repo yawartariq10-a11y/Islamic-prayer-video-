@@ -1,0 +1,78 @@
+import episodeJson from '../episode.json';
+import timingJson from './generated/timing.json';
+
+export type Line = {display: string; tts: string; pause_after: number};
+export type Shot = {
+  id: string;
+  scene: string;
+  beat: string;
+  camera: string;
+  lead_in?: number;
+  tail?: number;
+  duration?: number;
+  loop_out?: number;
+  caption_y?: number;
+  lines: Line[];
+};
+export type Episode = typeof episodeJson & {shots: Shot[]};
+export type TimedShot = {
+  id: string;
+  scene: string;
+  start: number;
+  duration: number;
+  vo_file?: string;
+  vo_start?: number;
+  vo_duration?: number;
+  lines?: {start: number; end: number}[];
+};
+export type Caption = {start: number; end: number; text: string; shot: string};
+export type Sfx = {id: string; file: string; start: number; volume: number};
+export type Timing = {
+  fps: number;
+  total: number;
+  total_frames: number;
+  shots: TimedShot[];
+  captions: Caption[];
+  sfx: Sfx[];
+};
+
+export const ep = episodeJson as unknown as Episode;
+export const timing = timingJson as unknown as Timing;
+export const C = ep.palette;
+export const FPS = ep.format.fps;
+export const W = ep.format.width;
+export const H = ep.format.height;
+
+export const shotById = (id: string) => timing.shots.find((s) => s.id === id)!;
+export const shotDef = (id: string) => ep.shots.find((s) => s.id === id)!;
+
+/** Deterministic pseudo-random in [0,1) for index i and seed. */
+export const rand = (i: number, seed = 1) => {
+  const x = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+export const smooth = (x: number) => {
+  const t = clamp01(x);
+  return t * t * (3 - 2 * t);
+};
+/** 0→1 ramp between a and b (seconds), eased. */
+export const ramp = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
+
+/** Vibration amplitude (0..1) for the two-pulse buzz in vibrate.wav, given sfx start times. */
+export const vibration = (t: number, starts: number[]) => {
+  for (const s of starts) {
+    const d = t - s;
+    if ((d >= 0 && d < 0.42) || (d >= 0.59 && d < 1.01)) return 1;
+  }
+  return 0;
+};
+
+/** Absolute start times (seconds) of a given sfx inside [from, to). */
+export const sfxTimes = (id: string, from = 0, to = Infinity) =>
+  timing.sfx.filter((s) => s.id === id && s.start >= from - 1e-6 && s.start < to).map((s) => s.start);
+
+export const FONT_UI = '"Inter", system-ui, sans-serif';
+export const FONT_DISPLAY = '"Bebas Neue", "Inter", sans-serif';
+export const FONT_LED = '"Share Tech Mono", monospace';

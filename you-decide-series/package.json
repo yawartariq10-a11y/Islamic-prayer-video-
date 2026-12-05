@@ -1,0 +1,26 @@
+{
+  "name": "you-decide-series",
+  "private": true,
+  "version": "1.0.0",
+  "description": "YOU DECIDE WHAT HAPPENS NEXT: data-driven 9:16 episode template (Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/make_sfx.py && python3 scripts/build_voice.py",
+    "render": "remotion render src/index.ts Episode out/ep01_tomorrow_called.mp4 --codec h264 --crf 18 --audio-codec aac --audio-bitrate 192k",
+    "cover": "remotion still src/index.ts Cover out/cover_a_voicemail_from_tomorrow.png",
+    "build": "npm run audio && npm run render && npm run cover"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.1.0",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/share-tech-mono": "^5.1.0",
+    "@remotion/cli": "4.0.548",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

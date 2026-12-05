@@ -1,0 +1,252 @@
+{
+  "series": "YOU DECIDE WHAT HAPPENS NEXT",
+  "episode": 1,
+  "title": "TOMORROW CALLED",
+  "cover_text": "A VOICEMAIL FROM TOMORROW",
+  "hook": "At 11:59, your phone gets a voicemail. From you. Dated tomorrow.",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "Kokoro-82M v1.0 (Apache-2.0), via kokoro-onnx",
+    "blend": {
+      "am_michael": 0.6,
+      "am_onyx": 0.4
+    },
+    "speed": 0.9,
+    "lang": "en-us",
+    "note": "Blend of two built-in Kokoro voice presets. Not modelled on any real person or creator."
+  },
+  "palette": {
+    "navy": "#070b1f",
+    "navy_mid": "#121a3d",
+    "violet": "#8b7bff",
+    "violet_deep": "#4b3bb8",
+    "ink": "#eef0ff",
+    "amber": "#ffb238"
+  },
+  "phone": {
+    "time_now": "11:59",
+    "date_now": "Friday, 5 December",
+    "caller_name": "Me",
+    "caller_label": "mobile",
+    "number": "+1 (555) 0199",
+    "voicemail_stamp": "Tomorrow · 12:01 AM",
+    "voicemail_length": "0:07",
+    "voicemail_transcript": [
+      "Don't call this number back.",
+      "Whatever you do, take the stairs."
+    ]
+  },
+  "lift": {
+    "clock_outside": "11:59",
+    "clock_inside": "12:01"
+  },
+  "captions": {
+    "y": 1200,
+    "center_x": 470,
+    "max_width": 780,
+    "font_size": 66,
+    "min_words": 2,
+    "max_words": 6
+  },
+  "shots": [
+    {
+      "id": "s1_voicemail",
+      "scene": "voicemail",
+      "beat": "Phone vibrating face-up on the desk at 11:59. The notification shows a voicemail from 'Me', stamped tomorrow.",
+      "camera": "Top-down on the desk, slow push-in on the phone; rain shadows from the window crawl across the desk.",
+      "lead_in": 0.35,
+      "tail": 0.55,
+      "lines": [
+        {
+          "display": "At 11:59, | your phone gets a voicemail.",
+          "tts": "At eleven fifty-nine, your phone gets a voicemail.",
+          "pause_after": 0.45
+        },
+        {
+          "display": "From you.",
+          "tts": "From you.",
+          "pause_after": 0.5
+        },
+        {
+          "display": "Dated tomorrow.",
+          "tts": "Dated tomorrow.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "vibrate",
+          "at": 0.0,
+          "volume": 0.55
+        },
+        {
+          "id": "vibrate",
+          "at": 1.6,
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s2_playback",
+      "scene": "playback",
+      "beat": "Over-the-shoulder: the voicemail plays. The transcript writes itself line by line.",
+      "camera": "Behind the right shoulder, rainy window ahead; slow push with parallax between figure, phone and city bokeh.",
+      "lead_in": 0.3,
+      "tail": 0.6,
+      "lines": [
+        {
+          "display": "It only says | two things:",
+          "tts": "It only says two things.",
+          "pause_after": 0.55
+        },
+        {
+          "display": "don't call | this number back,",
+          "tts": "Don't call this number back.",
+          "pause_after": 0.45
+        },
+        {
+          "display": "and whatever you do, | take the stairs.",
+          "tts": "And whatever you do... take the stairs.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "tap",
+          "at": 0.05,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s3_lift",
+      "scene": "lift",
+      "beat": "Hallway at 11:59. A short silence, then the lift opens onto an empty reflection of the same hallway. Its clock reads 12:01. The figure is not in the reflection.",
+      "camera": "Behind the figure, push down the corridor toward the lift; doors part during the line.",
+      "lead_in": 1.15,
+      "tail": 0.7,
+      "lines": [
+        {
+          "display": "Then the lift opens.",
+          "tts": "Then... the lift opens.",
+          "pause_after": 0.75
+        },
+        {
+          "display": "The clock inside | is already | two minutes ahead.",
+          "tts": "The clock inside is already two minutes ahead.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "chime",
+          "at": 0.85,
+          "volume": 0.45
+        },
+        {
+          "id": "doors",
+          "at": 1.05,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s4_choice",
+      "scene": "choice",
+      "beat": "Split frame. A: the phone lights up with an incoming call from 'Me'. B: the stairwell light flickers on. Both shown at equal size.",
+      "camera": "Two stacked panels, equal weight; each panel brightens as the narrator names it.",
+      "lead_in": 0.45,
+      "tail": 0.7,
+      "caption_y": 960,
+      "lines": [
+        {
+          "display": "A: answer the call.",
+          "tts": "A. Answer the call.",
+          "pause_after": 0.55
+        },
+        {
+          "display": "B: take the stairs.",
+          "tts": "B. Take the stairs.",
+          "pause_after": 0.65
+        },
+        {
+          "display": "You decide | what happens next.",
+          "tts": "You decide what happens next.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "vibrate",
+          "at": 0.0,
+          "volume": 0.45
+        },
+        {
+          "id": "light_on",
+          "at": 0.25,
+          "volume": 0.4
+        },
+        {
+          "id": "vibrate",
+          "at": 1.7,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s5_endcard",
+      "scene": "endcard",
+      "beat": "A and B cards, large. 'Comment A or B. Winner decides Part 2.' The cards fade and the phone buzzes on the desk again, matching frame one for the loop.",
+      "camera": "Same framing as shot 1 (desk, phone), dimmed under the cards; returns to shot 1's exact framing for the loop.",
+      "duration": 4.6,
+      "loop_out": 0.7,
+      "lines": [],
+      "sfx": [
+        {
+          "id": "vibrate",
+          "at": 3.9,
+          "volume": 0.55
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "key": "A",
+      "label": "ANSWER THE CALL"
+    },
+    {
+      "key": "B",
+      "label": "TAKE THE STAIRS"
+    }
+  ],
+  "end_card": {
+    "cta": "Comment A or B.",
+    "sub": "Winner decides Part 2."
+  },
+  "continuity": {
+    "character": "Same young adult throughout, from the hoodie character sheet (reference/hoodie_character_sheet.png): charcoal hoodie, charcoal cargo trousers, dark curly hair, violet zip pull and sneakers. Only ever seen from behind, as a silhouette, or as hands. Never show the face.",
+    "phone": "One phone: black frame, rounded corners, navy-to-violet wallpaper. Clock 11:59 before the lift. Caller 'Me (mobile)', +1 (555) 0199 (a 555-01xx fiction number).",
+    "amber_rule": "Amber is reserved for 'tomorrow': the voicemail timestamp and the 12:01 clock in the lift reflection. Nothing else is amber.",
+    "room": "Bedroom desk by a rain-streaked window, city bokeh outside, cold violet window light, phone glow as the practical light.",
+    "hallway": "Navy corridor, cold ceiling panels, brushed-steel lift at the end with a white 11:59 clock above. The stairwell door is beside the lift, with a STAIRS sign and its own caged light.",
+    "time": "Story starts at 11:59. The lift reflection reads 12:01. The voicemail is stamped Tomorrow · 12:01 AM.",
+    "unused_references": "The blue hooded courier and the tracked robot sheets are kept in reference/ for later episodes; they do not appear in Episode 01."
+  },
+  "posting": {
+    "caption": "At 11:59 you get a voicemail… from yourself. Dated tomorrow. 📱⏳ Episode 1 of YOU DECIDE WHAT HAPPENS NEXT. A or B? Comment below — the winning choice becomes Part 2.",
+    "hashtags": [
+      "#youdecide",
+      "#interactivestory",
+      "#choosethestory",
+      "#shortfilm",
+      "#mystery",
+      "#aifiction"
+    ],
+    "pinned_comment": "🗳️ VOTE: A = answer the call 📞  |  B = take the stairs 🚪  Reply with just A or B. The choice with the most votes decides Part 2."
+  }
+}
