@@ -47,8 +47,8 @@
   "captions": {
     "y": 1200,
     "center_x": 470,
-    "max_width": 780,
-    "font_size": 66,
+    "max_width": 840,
+    "font_size": 76,
     "min_words": 2,
     "max_words": 6
   },

@@ -1,24 +1,37 @@
 import React from 'react';
 import {C, ep, FONT_DISPLAY, FONT_UI, ramp, timing} from '../lib';
 
-/** Burned-in captions from src/generated/timing.json (real audio timing). */
+// Dark outline built from layered shadows (crisp at any size, no box behind the text).
+const OUTLINE = [
+  ...Array.from({length: 16}, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    return `${(Math.cos(a) * 5).toFixed(1)}px ${(Math.sin(a) * 5).toFixed(1)}px 0 #05060f`;
+  }),
+  '0 6px 18px rgba(0,0,0,0.85)',
+  '0 0 34px rgba(0,0,0,0.55)',
+].join(', ');
+
+/** Burned-in captions from src/generated/timing.json (real audio timing). No background box. */
 export const Captions: React.FC<{t: number}> = ({t}) => {
   const cap = timing.captions.find((c) => t >= c.start && t < c.end);
   if (!cap) return null;
   const cfg = ep.captions;
   const shot = ep.shots.find((s) => s.id === cap.shot);
   const y = shot?.caption_y ?? cfg.y;
-  const k = ramp(t, cap.start, cap.start + 0.12);
   const words = cap.text.split(' ');
   return (
-    <div style={{position: 'absolute', left: cfg.center_x - cfg.max_width / 2, width: cfg.max_width, top: y, transform: `translateY(-50%) scale(${0.92 + 0.08 * k})`, opacity: k, display: 'flex', justifyContent: 'center'}}>
-      <div style={{fontFamily: FONT_UI, fontWeight: 800, fontSize: cfg.font_size, lineHeight: 1.12, color: '#fff', textAlign: 'center', padding: '14px 26px', borderRadius: 20, background: 'rgba(4,6,20,0.62)', textShadow: '0 2px 10px rgba(0,0,0,0.8)', letterSpacing: -0.5}}>
-        {words.map((w, i) => (
-          <span key={i} style={{color: /tomorrow/i.test(w) ? C.amber : '#fff'}}>
-            {w}
-            {i < words.length - 1 ? ' ' : ''}
-          </span>
-        ))}
+    <div style={{position: 'absolute', left: cfg.center_x - cfg.max_width / 2, width: cfg.max_width, top: y, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center'}}>
+      <div style={{fontFamily: FONT_UI, fontWeight: 900, fontSize: cfg.font_size, lineHeight: 1.08, color: '#fff', textAlign: 'center', letterSpacing: -1, textShadow: OUTLINE, textWrap: 'balance'} as React.CSSProperties}>
+        {words.map((w, i) => {
+          // quick staggered pop per word as the caption lands
+          const k = ramp(t, cap.start + i * 0.03, cap.start + i * 0.03 + 0.1);
+          const amber = /tomorrow/i.test(w);
+          return (
+            <span key={i} style={{display: 'inline-block', opacity: k, transform: `translateY(${(1 - k) * 14}px) scale(${0.85 + 0.15 * k})`, color: amber ? C.amber : '#fff', marginRight: i < words.length - 1 ? '0.26em' : 0}}>
+              {w}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
