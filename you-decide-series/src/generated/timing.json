@@ -1,7 +1,7 @@
 {
   "fps": 30,
-  "total": 34.722,
-  "total_frames": 1042,
+  "total": 37.969,
+  "total_frames": 1139,
   "shots": [
     {
       "id": "s1_voicemail",
@@ -9,201 +9,254 @@
       "start": 0.0,
       "vo_file": "audio/vo_s1_voicemail.wav",
       "vo_start": 0.35,
-      "vo_duration": 6.581,
+      "vo_duration": 6.226,
       "lines": [
         {
           "start": 0.35,
-          "end": 3.67
+          "end": 3.541
         },
         {
-          "start": 4.12,
-          "end": 5.073
+          "start": 3.941,
+          "end": 4.832
         },
         {
-          "start": 5.573,
-          "end": 6.931
+          "start": 5.282,
+          "end": 6.576
         }
       ],
-      "duration": 7.481
+      "duration": 6.876
     },
     {
       "id": "s2_playback",
       "scene": "playback",
-      "start": 7.481,
+      "start": 6.876,
       "vo_file": "audio/vo_s2_playback.wav",
-      "vo_start": 7.781,
-      "vo_duration": 7.017,
+      "vo_start": 7.076,
+      "vo_duration": 6.618,
       "lines": [
         {
-          "start": 7.781,
-          "end": 9.59
+          "start": 7.076,
+          "end": 8.788
         },
         {
-          "start": 10.14,
-          "end": 11.912
+          "start": 9.239,
+          "end": 10.934
         },
         {
-          "start": 12.362,
-          "end": 14.798
+          "start": 11.384,
+          "end": 13.694
         }
       ],
-      "duration": 7.917
+      "duration": 7.168
+    },
+    {
+      "id": "s2b_leaving",
+      "scene": "leaving",
+      "start": 14.044,
+      "vo_file": "audio/vo_s2b_leaving.wav",
+      "vo_start": 14.244,
+      "vo_duration": 6.131,
+      "lines": [
+        {
+          "start": 14.244,
+          "end": 15.704
+        },
+        {
+          "start": 16.054,
+          "end": 17.93
+        },
+        {
+          "start": 18.33,
+          "end": 20.375
+        }
+      ],
+      "duration": 6.581
     },
     {
       "id": "s3_lift",
       "scene": "lift",
-      "start": 15.398,
+      "start": 20.625,
       "vo_file": "audio/vo_s3_lift.wav",
-      "vo_start": 16.548,
-      "vo_duration": 5.407,
+      "vo_start": 21.575,
+      "vo_duration": 5.086,
       "lines": [
         {
-          "start": 16.548,
-          "end": 18.208
+          "start": 21.575,
+          "end": 23.132
         },
         {
-          "start": 18.958,
-          "end": 21.955
+          "start": 23.782,
+          "end": 26.661
         }
       ],
-      "duration": 7.257
+      "duration": 6.536
     },
     {
       "id": "s4_choice",
       "scene": "choice",
-      "start": 22.655,
+      "start": 27.161,
       "vo_file": "audio/vo_s4_choice.wav",
-      "vo_start": 23.105,
-      "vo_duration": 6.317,
+      "vo_start": 27.511,
+      "vo_duration": 5.958,
       "lines": [
         {
-          "start": 23.105,
-          "end": 24.523
+          "start": 27.511,
+          "end": 28.87
         },
         {
-          "start": 25.073,
-          "end": 26.808
+          "start": 29.32,
+          "end": 30.992
         },
         {
-          "start": 27.458,
-          "end": 29.422
+          "start": 31.542,
+          "end": 33.469
         }
       ],
-      "duration": 7.467
+      "duration": 6.808
     },
     {
       "id": "s5_endcard",
       "scene": "endcard",
-      "start": 30.122,
-      "duration": 4.6
+      "start": 33.969,
+      "duration": 4.0
     }
   ],
   "captions": [
     {
       "start": 0.35,
-      "end": 1.97,
+      "end": 1.91,
       "text": "At 11:59,",
       "shot": "s1_voicemail"
     },
     {
-      "start": 1.99,
-      "end": 4.02,
+      "start": 1.93,
+      "end": 3.891,
       "text": "your phone gets a voicemail.",
       "shot": "s1_voicemail"
     },
     {
-      "start": 4.12,
-      "end": 5.423,
+      "start": 3.941,
+      "end": 5.182,
       "text": "From you.",
       "shot": "s1_voicemail"
     },
     {
-      "start": 5.573,
-      "end": 7.281,
+      "start": 5.282,
+      "end": 6.926,
       "text": "Dated tomorrow.",
       "shot": "s1_voicemail"
     },
     {
-      "start": 7.781,
-      "end": 8.521,
+      "start": 7.076,
+      "end": 7.776,
       "text": "It only says",
       "shot": "s2_playback"
     },
     {
-      "start": 8.541,
-      "end": 9.94,
+      "start": 7.796,
+      "end": 9.139,
       "text": "two things:",
       "shot": "s2_playback"
     },
     {
-      "start": 10.14,
-      "end": 10.761,
+      "start": 9.239,
+      "end": 9.796,
       "text": "don't call",
       "shot": "s2_playback"
     },
     {
-      "start": 10.781,
-      "end": 12.262,
+      "start": 9.816,
+      "end": 11.284,
       "text": "this number back,",
       "shot": "s2_playback"
     },
     {
-      "start": 12.362,
-      "end": 13.701,
+      "start": 11.384,
+      "end": 12.676,
       "text": "and whatever you do,",
       "shot": "s2_playback"
     },
     {
-      "start": 13.721,
-      "end": 15.148,
+      "start": 12.696,
+      "end": 14.044,
       "text": "take the stairs.",
       "shot": "s2_playback"
     },
     {
-      "start": 16.548,
-      "end": 18.558,
+      "start": 14.244,
+      "end": 16.014,
+      "text": "It has to be a prank.",
+      "shot": "s2b_leaving"
+    },
+    {
+      "start": 16.054,
+      "end": 16.964,
+      "text": "You grab your keys",
+      "shot": "s2b_leaving"
+    },
+    {
+      "start": 16.984,
+      "end": 18.28,
+      "text": "and head out.",
+      "shot": "s2b_leaving"
+    },
+    {
+      "start": 18.33,
+      "end": 19.304,
+      "text": "And out of habit,",
+      "shot": "s2b_leaving"
+    },
+    {
+      "start": 19.324,
+      "end": 20.725,
+      "text": "you call the lift.",
+      "shot": "s2b_leaving"
+    },
+    {
+      "start": 21.575,
+      "end": 23.482,
       "text": "Then the lift opens.",
       "shot": "s3_lift"
     },
     {
-      "start": 18.958,
-      "end": 19.908,
+      "start": 23.782,
+      "end": 24.715,
       "text": "The clock inside",
       "shot": "s3_lift"
     },
     {
-      "start": 19.928,
-      "end": 20.728,
+      "start": 24.735,
+      "end": 25.495,
       "text": "is already",
       "shot": "s3_lift"
     },
     {
-      "start": 20.748,
-      "end": 22.305,
+      "start": 25.515,
+      "end": 27.011,
       "text": "two minutes ahead.",
       "shot": "s3_lift"
     },
     {
-      "start": 23.105,
-      "end": 24.873,
+      "start": 27.511,
+      "end": 29.22,
       "text": "A: answer the call.",
       "shot": "s4_choice"
     },
     {
-      "start": 25.073,
-      "end": 27.158,
+      "start": 29.32,
+      "end": 31.342,
       "text": "B: take the stairs.",
       "shot": "s4_choice"
     },
     {
-      "start": 27.458,
-      "end": 28.025,
+      "start": 31.542,
+      "end": 32.131,
       "text": "You decide",
       "shot": "s4_choice"
     },
     {
-      "start": 28.045,
-      "end": 29.772,
+      "start": 32.151,
+      "end": 33.819,
       "text": "what happens next.",
       "shot": "s4_choice"
     }
@@ -224,50 +277,69 @@
     {
       "id": "tap",
       "file": "audio/tap.wav",
-      "start": 7.531,
+      "start": 6.926,
       "volume": 0.35
+    },
+    {
+      "id": "keys",
+      "file": "audio/keys.wav",
+      "start": 16.304,
+      "volume": 0.4
+    },
+    {
+      "id": "door_open",
+      "file": "audio/door_open.wav",
+      "start": 17.034,
+      "volume": 0.45
+    },
+    {
+      "id": "button",
+      "file": "audio/button.wav",
+      "start": 19.624,
+      "volume": 0.5
     },
     {
       "id": "chime",
       "file": "audio/chime.wav",
-      "start": 16.248,
+      "start": 21.375,
       "volume": 0.45
     },
     {
       "id": "doors",
       "file": "audio/doors.wav",
-      "start": 16.448,
+      "start": 21.575,
       "volume": 0.35
     },
     {
       "id": "vibrate",
       "file": "audio/vibrate.wav",
-      "start": 22.655,
+      "start": 27.161,
       "volume": 0.45
     },
     {
       "id": "light_on",
       "file": "audio/light_on.wav",
-      "start": 22.905,
+      "start": 27.411,
       "volume": 0.4
     },
     {
       "id": "vibrate",
       "file": "audio/vibrate.wav",
-      "start": 24.355,
+      "start": 28.861,
       "volume": 0.35
     },
     {
       "id": "vibrate",
       "file": "audio/vibrate.wav",
-      "start": 34.023,
+      "start": 37.419,
       "volume": 0.55
     }
   ],
   "whisper_model": "small.en",
   "transcripts": {
-    "s1_voicemail": "At 11.59, your phone gets a voicemail from you. Dated tomorrow.",
+    "s1_voicemail": "At 11.59, your phone gets a voicemail. From you, dated tomorrow.",
     "s2_playback": "It only says two things. Don't call this number back. And whatever you do, take the stairs.",
+    "s2b_leaving": "It has to be a prank. You grab your keys and head out. And out of habit, you call the lift.",
     "s3_lift": "Then the lift opens. The clock inside is already two minutes ahead.",
     "s4_choice": "A answer the call. B take the stairs. You decide what happens next."
   }

@@ -4,6 +4,7 @@ import {FPS, ramp, sfxTimes, shotDef, timing} from './lib';
 import {Desk} from './scenes/Desk';
 import {Playback} from './scenes/Playback';
 import {Lift} from './scenes/Lift';
+import {Leaving} from './scenes/Leaving';
 import {Choice} from './scenes/Choice';
 import {ABEndCard, Captions, Labels} from './components/Overlays';
 import {Finish} from './components/Atmosphere';
@@ -21,6 +22,8 @@ const ShotView: React.FC<{index: number}> = ({index}) => {
       return <Desk t={t} vibStarts={vib} push={ramp(t, 0, shot.duration)} />;
     case 'playback':
       return <Playback t={t} shot={shot} />;
+    case 'leaving':
+      return <Leaving t={t} shot={shot} />;
     case 'lift':
       return <Lift t={t} shot={shot} />;
     case 'choice':
@@ -55,7 +58,9 @@ export const Episode: React.FC = () => {
 
   // ambience: rain/room bed except in the hallway; a near-silence just before the lift reveal
   const silence = (time: number) => 1 - 0.85 * (ramp(time, s3.start, s3.start + 0.1) - ramp(time, s3.start + 0.75, s3.start + 1.0));
-  const inHall = (time: number) => time >= s3.start && time < s4.start;
+  // hallway bed from the moment the front door opens (bridge shot) until the A/B split
+  const hallStart = sfxTimes('door_open')[0] ?? s3.start;
+  const inHall = (time: number) => time >= hallStart && time < s4.start;
   const roomVol = (fr: number) => {
     const time = fr / FPS;
     return (inHall(time) ? 0.02 : time >= s4.start && time < s4.start + s4.duration ? 0.14 : 0.2) * silence(time);

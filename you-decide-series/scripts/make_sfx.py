@@ -153,3 +153,36 @@ mains = sum(np.sin(2 * np.pi * 50 * h * tt) / (h * h) for h in (1, 2, 3, 4)) * 0
 muffled = lowpass(rain, 700) * 0.8
 amb_hall = norm(vent, 0.35) + mains + norm(muffled, 0.25)
 write("amb_hall.wav", norm(fade(amb_hall, 0.5, 0.5), 0.5))
+
+# --- keys: a few metallic clinks (inharmonic partials, fast decay) -------------------------------
+kd = 0.9
+keys = np.zeros(int(kd * SR))
+for j in range(7):
+    at = int(rng.uniform(0.0, 0.55) * SR)
+    L = int(0.25 * SR)
+    tl = np.arange(L) / SR
+    f0 = rng.uniform(2200, 4200)
+    clink = sum(np.sin(2 * np.pi * f0 * m * tl) * a for m, a in [(1, 1), (1.47, 0.6), (2.09, 0.4), (2.71, 0.25)])
+    clink *= np.exp(-tl * rng.uniform(25, 45)) * rng.uniform(0.4, 1)
+    keys[at: at + L] += clink[: len(keys) - at]
+write("keys.wav", norm(highpass(keys, 1200), 0.45))
+
+# --- door_open: latch clack, then a soft air swell as the door swings ------------------------------
+dd = 1.3
+tt = t(dd)
+latch = np.zeros_like(tt)
+cl = bandpass(rng.standard_normal(int(0.03 * SR)), 600, 4000) * np.exp(-t(0.03) * 180)
+latch[: len(cl)] += cl * 1.6
+latch[int(0.09 * SR): int(0.09 * SR) + len(cl)] += cl * 0.9
+swell = bandpass(pink(len(tt)), 150, 1500) * np.clip(np.sin(np.pi * np.clip((tt - 0.1) / 1.1, 0, 1)), 0, 1) * 0.5
+creak = np.sin(2 * np.pi * (180 + 60 * np.sin(tt * 3)) * tt) * np.exp(-((tt - 0.45) / 0.18) ** 2) * 0.08
+write("door_open.wav", norm(fade(latch + swell + creak, 0.001, 0.2), 0.55))
+
+# --- button: lift call button press + soft confirmation beep ---------------------------------------
+bd = 0.5
+tt = t(bd)
+press = np.zeros_like(tt)
+cl = bandpass(rng.standard_normal(int(0.012 * SR)), 1500, 8000) * np.exp(-t(0.012) * 400)
+press[: len(cl)] += cl
+beep = np.sin(2 * np.pi * 1318.5 * tt) * np.exp(-tt * 9) * (tt > 0.05) * 0.35
+write("button.wav", norm(fade(press + beep, 0.001, 0.1), 0.5))

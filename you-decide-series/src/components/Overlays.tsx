@@ -1,33 +1,29 @@
 import React from 'react';
 import {C, ep, FONT_DISPLAY, FONT_UI, ramp, timing} from '../lib';
-
-// Dark outline built from layered shadows (crisp at any size, no box behind the text).
-const OUTLINE = [
-  ...Array.from({length: 16}, (_, i) => {
-    const a = (i / 16) * Math.PI * 2;
-    return `${(Math.cos(a) * 5).toFixed(1)}px ${(Math.sin(a) * 5).toFixed(1)}px 0 #05060f`;
-  }),
-  '0 6px 18px rgba(0,0,0,0.85)',
-  '0 0 34px rgba(0,0,0,0.55)',
-].join(', ');
+import {CAPTION_SHADOW, CAPTION_STYLES} from './captionStyles';
 
 /** Burned-in captions from src/generated/timing.json (real audio timing). No background box. */
-export const Captions: React.FC<{t: number}> = ({t}) => {
+export const Captions: React.FC<{t: number; styleKey?: string}> = ({t, styleKey}) => {
   const cap = timing.captions.find((c) => t >= c.start && t < c.end);
   if (!cap) return null;
-  const cfg = ep.captions;
   const shot = ep.shots.find((s) => s.id === cap.shot);
-  const y = shot?.caption_y ?? cfg.y;
-  const words = cap.text.split(' ');
+  return <CaptionText text={cap.text} start={cap.start} t={t} y={shot?.caption_y ?? ep.captions.y} styleKey={styleKey} />;
+};
+
+/** One caption line in the chosen style, with a quick staggered word pop. */
+export const CaptionText: React.FC<{text: string; start: number; t: number; y: number; styleKey?: string}> = ({text, start, t, y, styleKey}) => {
+  const cfg = ep.captions;
+  const st = CAPTION_STYLES[styleKey ?? (cfg as {style?: string}).style ?? 'montserrat'];
+  const words = (st.upper ? text.toUpperCase() : text).split(' ');
+  const color = (cfg as {color?: string}).color ?? '#fff';
+  const highlight = (cfg as {highlight_color?: string}).highlight_color ?? C.amber;
   return (
     <div style={{position: 'absolute', left: cfg.center_x - cfg.max_width / 2, width: cfg.max_width, top: y, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center'}}>
-      <div style={{fontFamily: FONT_UI, fontWeight: 900, fontSize: cfg.font_size, lineHeight: 1.08, color: '#fff', textAlign: 'center', letterSpacing: -1, textShadow: OUTLINE, textWrap: 'balance'} as React.CSSProperties}>
+      <div style={{...st.css, fontSize: st.size, lineHeight: 1.1, color, textAlign: 'center', textShadow: CAPTION_SHADOW, textWrap: 'balance'} as React.CSSProperties}>
         {words.map((w, i) => {
-          // quick staggered pop per word as the caption lands
-          const k = ramp(t, cap.start + i * 0.03, cap.start + i * 0.03 + 0.1);
-          const amber = /tomorrow/i.test(w);
+          const k = ramp(t, start + i * 0.03, start + i * 0.03 + 0.1);
           return (
-            <span key={i} style={{display: 'inline-block', opacity: k, transform: `translateY(${(1 - k) * 14}px) scale(${0.85 + 0.15 * k})`, color: amber ? C.amber : '#fff', marginRight: i < words.length - 1 ? '0.26em' : 0}}>
+            <span key={i} style={{display: 'inline-block', opacity: k, transform: `translateY(${(1 - k) * 12}px)`, color: /tomorrow/i.test(w) ? highlight : color, marginRight: i < words.length - 1 ? '0.25em' : 0}}>
               {w}
             </span>
           );

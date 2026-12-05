@@ -207,7 +207,14 @@ def finish(args, shot_audio):
             dur = shot["duration"]
         entry["duration"] = round(dur, 3)
         for fx in shot.get("sfx", []):
-            sfx.append({"id": fx["id"], "file": f"audio/{fx['id']}.wav", "start": round(t0 + fx["at"], 3),
+            if "caption" in fx:  # anchored to the moment a caption chunk is spoken
+                anchor = next((c["start"] for c in captions if c["shot"] == sid and c["text"] == fx["caption"]), None)
+                if anchor is None:
+                    sys.exit(f"sfx anchor caption not found: {fx['caption']!r} in {sid}")
+                at = anchor + fx.get("offset", 0)
+            else:
+                at = t0 + fx["at"]
+            sfx.append({"id": fx["id"], "file": f"audio/{fx['id']}.wav", "start": round(at, 3),
                         "volume": fx.get("volume", 0.5)})
         timeline.append(entry)
         t0 += dur

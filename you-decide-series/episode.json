@@ -15,7 +15,7 @@
       "am_michael": 0.6,
       "am_onyx": 0.4
     },
-    "speed": 0.9,
+    "speed": 0.95,
     "lang": "en-us",
     "note": "Blend of two built-in Kokoro voice presets. Not modelled on any real person or creator."
   },
@@ -48,9 +48,11 @@
     "y": 1200,
     "center_x": 470,
     "max_width": 840,
-    "font_size": 76,
     "min_words": 2,
-    "max_words": 6
+    "max_words": 6,
+    "style": "oswald",
+    "color": "#FFB238",
+    "highlight_color": "#FFFFFF"
   },
   "shots": [
     {
@@ -59,17 +61,17 @@
       "beat": "Phone vibrating face-up on the desk at 11:59. The notification shows a voicemail from 'Me', stamped tomorrow.",
       "camera": "Top-down on the desk, slow push-in on the phone; rain shadows from the window crawl across the desk.",
       "lead_in": 0.35,
-      "tail": 0.55,
+      "tail": 0.3,
       "lines": [
         {
           "display": "At 11:59, | your phone gets a voicemail.",
           "tts": "At eleven fifty-nine, your phone gets a voicemail.",
-          "pause_after": 0.45
+          "pause_after": 0.4
         },
         {
           "display": "From you.",
           "tts": "From you.",
-          "pause_after": 0.5
+          "pause_after": 0.45
         },
         {
           "display": "Dated tomorrow.",
@@ -95,13 +97,13 @@
       "scene": "playback",
       "beat": "Over-the-shoulder: the voicemail plays. The transcript writes itself line by line.",
       "camera": "Behind the right shoulder, rainy window ahead; slow push with parallax between figure, phone and city bokeh.",
-      "lead_in": 0.3,
-      "tail": 0.6,
+      "lead_in": 0.2,
+      "tail": 0.35,
       "lines": [
         {
           "display": "It only says | two things:",
           "tts": "It only says two things.",
-          "pause_after": 0.55
+          "pause_after": 0.45
         },
         {
           "display": "don't call | this number back,",
@@ -123,17 +125,62 @@
       ]
     },
     {
+      "id": "s2b_leaving",
+      "scene": "leaving",
+      "beat": "Bridge. They decide it's a prank, grab their keys and walk out of the flat. Out of habit, they press the lift call button, the exact opposite of what the voicemail said.",
+      "camera": "Behind the figure as they walk to the front door, which opens onto cold corridor light; cut to a close-up of the lift call panel as the button lights and the floor counter ticks down.",
+      "lead_in": 0.2,
+      "tail": 0.25,
+      "lines": [
+        {
+          "display": "It has to be a prank.",
+          "tts": "It has to be a prank.",
+          "pause_after": 0.35
+        },
+        {
+          "display": "You grab your keys | and head out.",
+          "tts": "You grab your keys, and head out.",
+          "pause_after": 0.4
+        },
+        {
+          "display": "And out of habit, | you call the lift.",
+          "tts": "And out of habit... you call the lift.",
+          "pause_after": 0
+        }
+      ],
+      "sfx": [
+        {
+          "id": "keys",
+          "caption": "You grab your keys",
+          "offset": 0.25,
+          "volume": 0.4
+        },
+        {
+          "id": "door_open",
+          "caption": "and head out.",
+          "offset": 0.05,
+          "volume": 0.45
+        },
+        {
+          "id": "button",
+          "caption": "you call the lift.",
+          "offset": 0.3,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
       "id": "s3_lift",
       "scene": "lift",
       "beat": "Hallway at 11:59. A short silence, then the lift opens onto an empty reflection of the same hallway. Its clock reads 12:01. The figure is not in the reflection.",
       "camera": "Behind the figure, push down the corridor toward the lift; doors part during the line.",
-      "lead_in": 1.15,
-      "tail": 0.7,
+      "lead_in": 0.95,
+      "tail": 0.5,
       "lines": [
         {
           "display": "Then the lift opens.",
           "tts": "Then... the lift opens.",
-          "pause_after": 0.75
+          "pause_after": 0.65
         },
         {
           "display": "The clock inside | is already | two minutes ahead.",
@@ -144,12 +191,12 @@
       "sfx": [
         {
           "id": "chime",
-          "at": 0.85,
+          "at": 0.75,
           "volume": 0.45
         },
         {
           "id": "doors",
-          "at": 1.05,
+          "at": 0.95,
           "volume": 0.35
         }
       ]
@@ -159,19 +206,19 @@
       "scene": "choice",
       "beat": "Split frame. A: the phone lights up with an incoming call from 'Me'. B: the stairwell light flickers on. Both shown at equal size.",
       "camera": "Two stacked panels, equal weight; each panel brightens as the narrator names it.",
-      "lead_in": 0.45,
-      "tail": 0.7,
+      "lead_in": 0.35,
+      "tail": 0.5,
       "caption_y": 960,
       "lines": [
         {
           "display": "A: answer the call.",
           "tts": "A. Answer the call.",
-          "pause_after": 0.55
+          "pause_after": 0.45
         },
         {
           "display": "B: take the stairs.",
           "tts": "B. Take the stairs.",
-          "pause_after": 0.65
+          "pause_after": 0.55
         },
         {
           "display": "You decide | what happens next.",
@@ -202,13 +249,13 @@
       "scene": "endcard",
       "beat": "A and B cards, large. 'Comment A or B. Winner decides Part 2.' The cards fade and the phone buzzes on the desk again, matching frame one for the loop.",
       "camera": "Same framing as shot 1 (desk, phone), dimmed under the cards; returns to shot 1's exact framing for the loop.",
-      "duration": 4.6,
-      "loop_out": 0.7,
+      "duration": 4.0,
+      "loop_out": 0.55,
       "lines": [],
       "sfx": [
         {
           "id": "vibrate",
-          "at": 3.9,
+          "at": 3.45,
           "volume": 0.55
         }
       ]
@@ -231,7 +278,7 @@
   "continuity": {
     "character": "Same young adult throughout, from the hoodie character sheet (reference/hoodie_character_sheet.png): charcoal hoodie, charcoal cargo trousers, dark curly hair, violet zip pull and sneakers. Only ever seen from behind, as a silhouette, or as hands. Never show the face.",
     "phone": "One phone: black frame, rounded corners, navy-to-violet wallpaper. Clock 11:59 before the lift. Caller 'Me (mobile)', +1 (555) 0199 (a 555-01xx fiction number).",
-    "amber_rule": "Amber is reserved for 'tomorrow': the voicemail timestamp and the 12:01 clock in the lift reflection. Nothing else is amber.",
+    "amber_rule": "In the picture, amber is reserved for 'tomorrow': the voicemail timestamp and the 12:01 clock in the lift reflection. Captions are amber too, with the word 'tomorrow' picked out in white.",
     "room": "Bedroom desk by a rain-streaked window, city bokeh outside, cold violet window light, phone glow as the practical light.",
     "hallway": "Navy corridor, cold ceiling panels, brushed-steel lift at the end with a white 11:59 clock above. The stairwell door is beside the lift, with a STAIRS sign and its own caged light.",
     "time": "Story starts at 11:59. The lift reflection reads 12:01. The voicemail is stamped Tomorrow · 12:01 AM.",

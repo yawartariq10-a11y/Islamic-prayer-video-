@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition, Still} from 'remotion';
 import {Episode} from './Episode';
 import {Cover} from './Cover';
+import {FontCompare} from './FontCompare';
 import {FontGate} from './Fonts';
 import {ep, timing} from './lib';
 
@@ -20,5 +21,6 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Episode" component={EpisodeWithFonts} durationInFrames={timing.total_frames} fps={ep.format.fps} width={ep.format.width} height={ep.format.height} />
     <Still id="Cover" component={CoverWithFonts} width={ep.format.width} height={ep.format.height} />
+    <Still id="FontCompare" component={() => (<FontGate><FontCompare /></FontGate>)} width={ep.format.width} height={ep.format.height} />
   </>
 );

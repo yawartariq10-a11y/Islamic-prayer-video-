@@ -1,5 +1,5 @@
 import React from 'react';
-import {C, ep, FONT_LED, ramp, TimedShot} from '../lib';
+import {C, ep, FONT_LED, ramp, sfxTimes, TimedShot} from '../lib';
 import {Character} from '../components/Atmosphere';
 
 /* One-point-perspective corridor in a 1080×1920 viewBox. Back wall: x 300–780, y 560–1180. */
@@ -102,7 +102,7 @@ const Corridor: React.FC<{t: number; flicker: number; stairLight: number; clock:
  * with its clock at 12:01 (amber). The figure, seen from behind, is not in the reflection.
  */
 export const Lift: React.FC<{t: number; shot: TimedShot}> = ({t, shot}) => {
-  const doorsAt = 1.05; // matches the "doors" sfx offset in episode.json
+  const doorsAt = (sfxTimes('doors', shot.start, shot.start + shot.duration)[0] ?? shot.start + 1) - shot.start;
   const open = ramp(t, doorsAt, doorsAt + 1.35);
   const push = ramp(t, 0, shot.duration);
   const cam = 1 + 1.25 * push; // camera push toward the lift
