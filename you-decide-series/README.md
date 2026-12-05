@@ -10,6 +10,7 @@ A 9:16 TikTok episode (1080×1920, 30 fps, about 38 s) built as an editable, dat
 |---|---|
 | `ep01_tomorrow_called.mp4` | Final episode: H.264 + AAC, voiceover, SFX, burned-in captions |
 | `cover_a_voicemail_from_tomorrow.png` | 1080×1920 cover reading "A VOICEMAIL FROM TOMORROW" |
+| `thumbnail_part1.png` | Thumbnail: series banner, PART 1 badge, A or B? teaser, hook, 12:01 lift reveal and phone (`npx remotion still src/index.ts Thumbnail out/thumbnail_part1.png`) |
 | `ep01_tomorrow_called.srt` | Captions timed from the real narration audio |
 | `posting_copy.txt` | Post caption, hashtags and pinned comment |
 
