@@ -10,7 +10,7 @@
 | `episode.json` | Script, word cues, performance and audio cues, vote choices (A/B) |
 | `SCRIPT.md` | Final voiceover script with shot times |
 | `sources.md` | Fact-check, calculations and asset licences |
-| `presenter/` | Reusable Dr. Glitch assets: the reference PNG, rig plate (`base_no_hand.png`), `rig_config.json` (face landmarks) and `rig.json`, the alpha presenter layer (`dr_glitch_presenter_alpha.webm`), `lipsync_track.json`, `narration.wav` |
+| `presenter/` | Reusable Dr. Glitch assets: the reference PNG, `sprites/` (the creator's mouth-shape and gesture-pose drawings used by the sprite rig), rig plate (`base_no_hand.png`), `rig_config.json` (face landmarks) and `rig.json`, the alpha presenter layer (`dr_glitch_presenter_alpha.webm`), `lipsync_track.json`, `narration.wav` |
 | `qa_report.md`, `qa_contact_sheet.png`, `qa_face_sheet.png` | Automated review |
 
 The reusable engine is in `plot_switch/`. To make the next episode, run the Claude Code skill

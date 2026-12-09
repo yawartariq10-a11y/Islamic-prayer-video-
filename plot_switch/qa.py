@@ -126,7 +126,8 @@ TILE = _rc.get("face_tile", (330, 150, 730, 560))
 _trk = json.load(open(os.path.join(B, "presenter_track.json")))["frames"]
 for i in range(15, NF, 60):
     # compare neutral poses only: blinks, the lean/point and brow reactions are meant to differ
-    while i < 1799 and (_trk[i]["blink"] > 0.1 or _trk[i]["point"] > 0.15 or _trk[i].get("brow", 0) > 0.15):
+    while i < 1799 and (_trk[i]["blink"] > 0.1 or _trk[i]["point"] > 0.15 or _trk[i].get("brow", 0) > 0.15
+                       or len(_trk[i].get("poses", {})) > 1):
         i += 3
     t = i / 30; sc, px, py, trans = face_box(t)
     if trans and not (tl["shots"]["presenter_globe"]["start"] + 0.8 <= t <= tl["shots"]["presenter_globe"]["end"] - 0.6):
@@ -155,6 +156,13 @@ check("Lip-sync: mouth moves with speech, closes in silence",
       f"mean opening {op[speaking].mean():.2f} while speaking vs {op[~speaking].mean():.2f} in pauses")
 check("Blink, point and reaction present", (bl > 0.9).sum() >= 8 and pt.max() > 0.95 and max(f["brow"] for f in track) > 0.9,
       f"{int((np.diff((bl > 0.9).astype(int)) == 1).sum())} blinks, point max {pt.max():.2f}, reaction brow max {max(f['brow'] for f in track):.2f}")
+if any("vis" in f for f in track):  # sprite rig: real mouth shapes and gesture poses
+    from collections import Counter
+    vc = Counter(max(f["vis"], key=f["vis"].get) for f in track); pc = Counter(max(f["poses"], key=f["poses"].get) for f in track)
+    shut = np.array([max(f["vis"], key=f["vis"].get) == "closed" for f in track])
+    check("Mouth shapes: several in use, lips closed in pauses", len([k for k in vc if vc[k] > 15]) >= 4 and shut[~speaking].mean() > 0.8,
+          f"{dict(vc)}; closed {shut[~speaking].mean():.0%} of pause frames")
+    check("Gesture poses used while explaining", len([k for k in pc if pc[k] > 30]) >= 3, str(dict(pc)))
 sheet = Image.new("RGB", (180 * 10, 184 * ((len(tiles) + 9) // 10)), (20, 20, 20))
 for k, tile in enumerate(tiles): sheet.paste(tile, ((k % 10) * 180, (k // 10) * 184))
 sheet.save(os.path.join(ep_dir, "qa_face_sheet.png"))

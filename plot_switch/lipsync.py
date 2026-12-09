@@ -67,6 +67,13 @@ for i, x in enumerate(e120):
 # phoneme targets at 120 Hz then sampled per frame
 R = 120
 tgt_open = np.zeros(int(N / FPS * R) + R); tgt_w = np.ones_like(tgt_open)
+# sprite mouth shapes: 0 closed, 1 small (teeth just showing), 2 teeth (ee/eh), 3 wide (ah), 4 round (oo/oh/w)
+CLS = {}
+for c in "ɑɔaæʌɐ": CLS[c] = 3
+for c in "ɛeɪiᵻ": CLS[c] = 2
+for c in "oʊuɜɚwɹ": CLS[c] = 4
+for c in "mbp": CLS[c] = 0
+tgt_cls = np.zeros(len(tgt_open), int)
 for w in words:
     ph = [c for c in phon(re.sub(r"[^A-Za-z0-9' -]", "", w["w"])) if c in V]
     if not ph: continue
@@ -78,6 +85,7 @@ for w in words:
         o, wd = V[c]
         tgt_open[a:b] = np.maximum(tgt_open[a:b], o) if o > 0 else o
         tgt_w[a:b] = wd
+        tgt_cls[a:b] = CLS.get(c, 1)
 
 def spring(x, dt, omega):
     y = np.zeros_like(x); v = 0.0; cur = x[0]
@@ -154,10 +162,74 @@ for t0 in EXTRA.get("points", []):
 breath = np.sin(2 * math.pi * fr_t / 3.6)
 bob = 2.0 * np.sin(2 * math.pi * fr_t / 3.6 + 0.6) + 1.5 * np.clip(env, 0, 1) * np.sin(2 * math.pi * fr_t * 1.7)
 
+# ------------------------------------------------------------------ sprite mouth shapes (used when presenter/sprites exists)
+VN = ["closed", "small", "teeth", "wide", "round"]
+k4 = R // FPS
+tc = np.pad(tgt_cls, (0, max(0, N * k4 - len(tgt_cls))))[:N * k4].reshape(N, k4)
+cls = np.array([np.bincount(r, minlength=5).argmax() for r in tc])
+cls[open_f < 0.10] = 0                                   # quiet or closing: lips together
+cls[(cls == 3) & (open_f < 0.42)] = 2                    # a soft "ah" shows teeth, not the full open mouth
+cls[(cls == 2) & (open_f < 0.2)] = 1
+# no shape shorter than 2 frames: a 1-frame flash merges into the shape before it (closures get stretched instead)
+for _ in range(2):
+    for i in range(1, N - 1):
+        if cls[i] != cls[i - 1] and cls[i] != cls[i + 1]:
+            if cls[i] == 0: cls[i + 1] = 0
+            else: cls[i] = cls[i - 1]
+vis = []
+for i in range(N):
+    if i > 0 and cls[i] != cls[i - 1]:  # one in-between frame on every change
+        vis.append({VN[cls[i - 1]]: 0.35, VN[cls[i]]: 0.65})
+    else:
+        vis.append({VN[cls[i]]: 1.0})
+
+# ------------------------------------------------------------------ gesture poses
+# explicit windows (episode.json performance.gestures and LIPSYNC_EXTRA gestures) win; otherwise the presenter
+# gestures through longer spoken phrases, alternating poses, and rests in pauses. Points use the pointing pose.
+pose = ["neutral"] * N
+segs = []
+for w in words:
+    if segs and w["start"] - segs[-1][1] < 0.45: segs[-1][1] = w["end"]
+    else: segs.append([w["start"], w["end"]])
+cycle = P.get("gesture_cycle", ["present", "explain", "neutral", "explain", "present", "neutral"])
+k = 0
+for a, b in segs:
+    if b - a < 1.6: continue
+    g = cycle[k % len(cycle)]; k += 1
+    for i in range(max(0, int((a - 0.15) * FPS)), min(N, int((b + 0.25) * FPS))): pose[i] = g
+for i in range(N):
+    if point[i] > 0.3: pose[i] = "point"
+def shot_or_abs(c, key):
+    return shot_t(c["shot"], c[key]) if "shot" in c else c[key]
+for c in P.get("gestures", []) + EXTRA.get("gestures", []):
+    t0 = shot_or_abs(c, "t0") + c.get("offset", 0); t1 = shot_or_abs(c, "t1") + c.get("offset", 0)
+    for i in range(max(0, int(round(t0 * FPS))), min(N, int(round(t1 * FPS)))): pose[i] = c["pose"]
+# minimum hold 1.0 s: shorter runs take the pose before them (points and explicit windows excepted)
+i = 0
+while i < N:
+    j = i
+    while j < N and pose[j] == pose[i]: j += 1
+    if j - i < FPS and i > 0 and pose[i] not in ("point",) and j < N:
+        for q in range(i, j): pose[q] = pose[i - 1]
+    i = j
+XP = 4  # crossfade frames between poses, with a small scale pop
+poses = [{p: 1.0} for p in pose]; pop = np.zeros(N)
+for i in range(1, N):
+    if pose[i] != pose[i - 1]:
+        for q in range(XP):
+            j = i + q - XP // 2
+            if 0 <= j < N:
+                u = (q + 1) / (XP + 1); u = u * u * (3 - 2 * u)
+                poses[j] = {pose[i - 1]: round(1 - u, 3), pose[i]: round(u, 3)}
+                pop[j] = max(pop[j], math.sin(math.pi * (q + 1) / (XP + 1)))
+
 frames = [{"open": round(float(open_f[i]), 3), "width": round(float(width_f[i]), 3), "blink": round(float(blink[i]), 3),
            "point": round(float(point[i]), 3), "brow": round(float(brow[i]), 3), "lurch_x": round(float(lurch[i]), 2),
-           "tilt": round(float(tilt[i]), 3), "breath": round(float(breath[i]), 3), "bob": round(float(bob[i]), 2)}
+           "tilt": round(float(tilt[i]), 3), "breath": round(float(breath[i]), 3), "bob": round(float(bob[i]), 2),
+           "vis": vis[i], "poses": poses[i], "pop": round(float(pop[i]), 3)}
           for i in range(N)]
 json.dump({"fps": FPS, "frames": frames}, open(OUT, "w"))
 talk = (open_f > 0.08).mean()
+from collections import Counter
+print("mouth shapes", dict(Counter(VN[c] for c in cls)), "| poses", dict(Counter(pose)))
 print(f"presenter track: {N} frames, mouth open {talk:.0%} of the time, {len(blink_times)} blinks, max point {point.max():.2f}")

@@ -174,7 +174,11 @@ def chunk(ws, latest):
 def cmd_track():
     py = os.path.join(ROOT, ".venv", "bin", "python")
     extra = {"brows": [q_start(i) + QS + 0.03 for i in range(NQ)] + [q_start(NQ) + 0.2],
-             "points": [q_start(0) + 0.1]}
+             "points": [],
+             # gestures: present the two answers while the question runs, point at the reveal, explain on the end card
+             "gestures": [g for i in range(NQ) for g in ({"pose": "present", "t0": q_start(i), "t1": q_start(i) + QS},
+                                                          {"pose": "point", "t0": q_start(i) + QS, "t1": q_start(i) + QS + RS})]
+                         + [{"pose": "explain", "t0": q_start(NQ), "t1": q_start(NQ) + 5.0}]}
     json.dump(extra, open(os.path.join(Q, "perf_extra.json"), "w"))
     env = dict(os.environ, LIPSYNC_NARRATION=os.path.join(Q, "narration_full.wav"), LIPSYNC_WORDS=os.path.join(Q, "words_full.json"),
                LIPSYNC_FRAMES=str(N), LIPSYNC_OUT=os.path.join(Q, "presenter_track_full.json"), LIPSYNC_EXTRA=os.path.join(Q, "perf_extra.json"))
@@ -209,14 +213,14 @@ def cmd_render(start, end):
     from PIL import Image, ImageSequence
     sys.path.insert(0, os.path.join(ROOT, "plot_switch"))
     import gfx
-    from presenter import Rig
+    from presenter import make_rig
     H, W = 1920, 1080
     YELLOW = (1.0, 0.80, 0.10); WHITE = (1, 1, 1); INK = (0.02, 0.03, 0.06)
     GREEN = (0.20, 0.78, 0.38); GREEN_HI = (0.45, 1.0, 0.55); NAVY = (0.07, 0.09, 0.20); EDGE = (0.62, 0.66, 0.86)
     PURPLE = (0.36, 0.25, 0.72)
     track = json.load(open(os.path.join(Q, "presenter_track_full.json")))["frames"]
     cues = json.load(open(os.path.join(Q, "quiz_words.json")))["cues"]
-    rig = Rig(os.path.join(ep_dir, "presenter"))
+    rig = make_rig(os.path.join(ep_dir, "presenter"))
     sc, px, py = EP["presenter_place"]["base"][:3]
     gif = [np.asarray(f.convert("RGBA")) for f in ImageSequence.Iterator(Image.open(os.path.join(ROOT, QZ["timer_gif"])))]
     gdur = [f.info.get("duration", 100) for f in ImageSequence.Iterator(Image.open(os.path.join(ROOT, QZ["timer_gif"])))]

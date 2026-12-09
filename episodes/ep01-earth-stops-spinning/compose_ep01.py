@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "plot_switch"))
 import gfx
 from gfx import W, H, ease, ease_out, back_out
-from presenter import Rig
+from presenter import make_rig
 
 B = os.path.join(HERE, "build")
 EP = json.load(open(os.path.join(HERE, "episode.json")))
@@ -34,7 +34,7 @@ ORANGE = (1.0, 0.52, 0.12); RED = (1.0, 0.28, 0.25); GREEN = (0.35, 0.95, 0.45);
 TEX = gfx.earth_texture(os.path.join(ROOT, "assets", "geo", "ne_50m_land.geojson"))
 GLOBE = gfx.Globe(TEX)
 STARS = gfx.stars(5)
-RIG = Rig(os.path.join(HERE, "presenter"))
+RIG = make_rig(os.path.join(HERE, "presenter"))
 VOTE = EP["vote"]["choices"]
 
 
@@ -524,7 +524,8 @@ def render_frame(f, save_presenter=None):
     st = TRACK[f]
     sc, px, py = presenter_place(t)
     tip = RIG.fingertip(st); tip = (px + tip[0] * sc, py + tip[1] * sc)
-    pstate = (tip, ease((st["point"] - 0.35) / 0.4)) if s == "street_stop" else None
+    pw = (st.get("poses") or {}).get("point")
+    pstate = (tip, ease((pw - 0.5) / 0.4) if pw is not None else ease((st["point"] - 0.35) / 0.4)) if s == "street_stop" else None
     fn = SHOT_FN[s]
     c = fn(t, f - SH[s]["f0"], pstate) if s == "street_stop" else fn(t, f - SH[s]["f0"])
     i = ORDER.index(s)
@@ -567,7 +568,7 @@ def render_cover(path):
     gfx.rounded_rect(c, 210, 900, 870, 1060, 34, INK, 0.78, border=(RED, 4))
     gfx.text(c, "GROUND SPEED", 540, 940, 32, "Montserrat-ExtraBold", (0.85, 0.9, 1.0), anchor="mm", tracking=4)
     gfx.text(c, "1,040 → 0 mph", 540, 1008, 78, "Montserrat-Black", RED, anchor="mm")
-    st = dict(TRACK[0]); st.update(open=0.75, width=0.55, brow=1.0, blink=0, point=0.0)
+    st = dict(TRACK[0]); st.update(open=0.75, width=0.55, brow=1.0, blink=0, point=0.0, vis={"wide": 1.0}, poses={"point": 1.0}, pop=0)
     fr = RIG.frame(st); sc = 0.62
     fr = cv2.resize(fr, (int(fr.shape[1] * sc), int(fr.shape[0] * sc)), interpolation=cv2.INTER_AREA)
     pl = gfx.from_rgba8(fr)

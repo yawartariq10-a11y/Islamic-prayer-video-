@@ -318,9 +318,119 @@ class Rig:
         return x + st.get("lurch_x", 0), y
 
 
+
+# ----------------------------------------------------------------------------- sprite rig
+# Hand-drawn sprites (presenter/sprites/*.png, same canvas as the reference) replace the warped mouth and the
+# hands-free lean: mouth shapes are blended inside a soft mouth mask, gesture poses are whole-body sprites.
+# Blinks and brows are still drawn by the rig on the neutral face, then carried onto whichever pose is showing
+# through an affine fitted (ECC) between that pose's face and the neutral face.
+VISEMES = {"closed": "neutral", "small": "mouth_small_teeth", "teeth": "mouth_smile_teeth",
+           "wide": "mouth_wide", "round": "mouth_round"}
+POSES = {"neutral": "neutral", "point": "pose_point", "explain": "pose_explain_two", "present": "pose_present"}
+FACE_BOX = (470, 150, 890, 620)
+
+
+class SpriteRig(Rig):
+    def __init__(self, d):
+        super().__init__(d)
+        sd = os.path.join(d, "sprites")
+        Ww, Hh = self.rig["size"]
+        def load(n):
+            im = np.array(Image.open(os.path.join(sd, n + ".png")).convert("RGBA")).astype(np.float32)
+            out = np.zeros((Hh, Ww, 4), np.float32); out[:im.shape[0], :im.shape[1]] = im[:Hh, :Ww]
+            return out
+        self.spr = {n: load(n) for n in set(VISEMES.values()) | set(POSES.values())}
+        self.base = self.spr["neutral"].copy()
+        N = self.base
+        # soft mouth mask: union of where any mouth sprite differs from neutral
+        mm = np.zeros(N.shape[:2], np.uint8)
+        for v in VISEMES.values():
+            if v == "neutral": continue
+            d = (np.abs(self.spr[v][..., :3] - N[..., :3]).max(-1) > 10).astype(np.uint8)
+            d[:340] = 0; mm |= d
+        mm = cv2.dilate(mm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23)))
+        self.mmask = cv2.GaussianBlur(mm.astype(np.float32), (0, 0), 6)[..., None]
+        ys, xs = np.nonzero(self.mmask[..., 0] > 0.002)
+        self.mbox = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        # neutral -> pose affine for each pose (cached)
+        cp = os.path.join(sd, "align.json")
+        cache = json.load(open(cp)) if os.path.exists(cp) else {}
+        g0 = cv2.cvtColor(N[..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+        x0, y0, x1, y1 = FACE_BOX
+        mask = np.zeros_like(g0, np.uint8); mask[y0:y1, x0:x1] = 255
+        self.W = {}
+        for k, n in POSES.items():
+            if n in cache:
+                self.W[k] = np.array(cache[n], np.float32); continue
+            if n == "neutral":
+                W = np.eye(2, 3, dtype=np.float32)
+            else:
+                g = cv2.cvtColor(self.spr[n][..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+                r = cv2.matchTemplate(g, g0[y0:y1, x0:x1], cv2.TM_CCOEFF_NORMED); _, _, _, ml = cv2.minMaxLoc(r)
+                W = np.array([[1, 0, ml[0] - x0], [0, 1, ml[1] - y0]], np.float32)
+                _, W = cv2.findTransformECC(g0, g, W, cv2.MOTION_AFFINE,
+                                            (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 300, 1e-7), mask, 5)
+            self.W[k] = W; cache[n] = W.tolist()
+        json.dump(cache, open(cp, "w"), indent=1)
+        self.tip = tuple(self.rig.get("point_tip") or (1206, 445))
+
+    def _face(self, st):
+        """Neutral-pose face with the current mouth shape, brows and lids; and where it differs from neutral."""
+        img = self.base.copy()
+        vis = st.get("vis") or {"closed": 1.0}
+        if any(k != "closed" and w > 0.001 for k, w in vis.items()):
+            x0, y0, x1, y1 = self.mbox
+            mix = sum(w * self.spr[VISEMES[k]][y0:y1, x0:x1] for k, w in vis.items()) / max(1e-6, sum(vis.values()))
+            m = self.mmask[y0:y1, x0:x1]
+            img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - m) + mix * m
+        self._brows(img, max(st.get("brow", 0), 0.35 * st.get("point", 0)))
+        self._blink(img, st.get("blink", 0))
+        return img
+
+    def frame(self, st):
+        face = self._face(st)
+        Hh, Ww = face.shape[:2]
+        poses = st.get("poses") or {"neutral": 1.0}
+        x0, y0, x1, y1 = FACE_BOX
+        diff = None
+        acc = np.zeros_like(face); tot = 0.0
+        for k, w in poses.items():
+            if w <= 0.001: continue
+            if k == "neutral":
+                body = face
+            else:
+                body = self.spr[POSES[k]].copy()
+                if diff is None:
+                    d = (np.abs(face[y0:y1, x0:x1, :3] - self.base[y0:y1, x0:x1, :3]).max(-1) > 2).astype(np.uint8)
+                    d = cv2.dilate(d, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+                    diff = np.zeros((Hh, Ww), np.float32); diff[y0:y1, x0:x1] = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 4)
+                if diff.max() > 0:
+                    fw = cv2.warpAffine(face, self.W[k], (Ww, Hh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                    aw = cv2.warpAffine(diff, self.W[k], (Ww, Hh), flags=cv2.INTER_LINEAR)[..., None]
+                    body[..., :3] = body[..., :3] * (1 - aw) + fw[..., :3] * aw
+            acc += w * body; tot += w
+        img = acc / max(tot, 1e-6)
+        # whole body: breathing, small tilt, the lurch, and a little scale pop on gesture changes
+        M = cv2.getRotationMatrix2D((Ww * 0.5, Hh), st.get("tilt", 0), 1.0 + 0.006 * st.get("breath", 0) + 0.018 * st.get("pop", 0))
+        M[0, 2] += st.get("lurch_x", 0); M[1, 2] += st.get("bob", 0)
+        img = cv2.warpAffine(img, M, (Ww, Hh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        return np.clip(img, 0, 255).astype(np.uint8)
+
+    def fingertip(self, st):
+        w = (st.get("poses") or {}).get("point", 0)
+        if w > 0.5:
+            return self.tip[0] + st.get("lurch_x", 0), self.tip[1]
+        return super().fingertip(st)
+
+
+def make_rig(d):
+    """SpriteRig when the presenter folder holds sprites, else the warp rig."""
+    return SpriteRig(d) if os.path.exists(os.path.join(d, "sprites", "neutral.png")) else Rig(d)
+
+
 def render(rig_dir, track_json, frames_dir, scale=0.56):
     os.makedirs(frames_dir, exist_ok=True)
-    rig = Rig(rig_dir)
+    rig = make_rig(rig_dir)
     track = json.load(open(track_json))
     W, H = rig.rig["size"]
     size = (int(round(W * scale)), int(round(H * scale)))
