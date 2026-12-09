@@ -48,6 +48,16 @@ audio = np.pad(audio, (0, max(0, N * hop - len(audio))))
 env = np.array([np.sqrt(np.mean(audio[i * hop:(i + 1) * hop] ** 2) + 1e-12) for i in range(N)])
 env = env / np.percentile(env[env > 1e-3], 95)
 env = np.clip(env, 0, 1.2)
+# the same envelope at 120 Hz, run through an attack/release follower so it never flickers frame to frame
+hr = sr // 120
+nr = int(N / FPS * 120) + 120
+a120 = np.pad(audio, (0, max(0, nr * hr - len(audio))))
+e120 = np.sqrt(np.array([np.mean(a120[i * hr:(i + 1) * hr] ** 2) for i in range(nr)]) + 1e-12)
+e120 = np.clip(e120 / np.percentile(e120[e120 > 1e-3], 95), 0, 1.2)
+att, rel = 1 - np.exp(-1 / (0.025 * 120)), 1 - np.exp(-1 / (0.090 * 120))
+ef = np.zeros_like(e120); cur = 0.0
+for i, x in enumerate(e120):
+    cur += (att if x > cur else rel) * (x - cur); ef[i] = cur
 
 # phoneme targets at 120 Hz then sampled per frame
 R = 120
@@ -71,13 +81,20 @@ def spring(x, dt, omega):
         v += a * dt; cur += v * dt; y[i] = cur
     return y
 
-o_s = spring(tgt_open, 1 / R, 38.0); w_s = spring(tgt_w, 1 / R, 30.0)
+# loudness gates and scales the phoneme targets BEFORE smoothing, so the spring removes any flicker
+ef = np.pad(ef, (0, max(0, len(tgt_open) - len(ef))))[:len(tgt_open)]
+gate = np.clip((ef - 0.05) / 0.25, 0, 1)
+tgt = tgt_open * (0.62 + 0.62 * np.clip(ef, 0, 1)) * gate
+o_s = spring(tgt, 1 / R, 34.0); w_s = spring(tgt_w, 1 / R, 22.0)
+# each video frame shows the average over its 1/30 s (like a camera shutter), not one instant
+def per_frame(x):
+    k = R // FPS
+    x = np.pad(x, (0, max(0, N * k - len(x))))[:N * k]
+    return x.reshape(N, k).mean(1)
+open_f = np.clip(per_frame(o_s), 0, 1)
+
+width_f = np.clip(per_frame(w_s), 0.35, 1.0)
 fr_t = np.arange(N) / FPS
-open_f = np.interp(fr_t, np.arange(len(o_s)) / R, o_s)
-width_f = np.interp(fr_t, np.arange(len(w_s)) / R, w_s)
-gate = np.clip((env - 0.05) / 0.25, 0, 1)
-open_f = np.clip(open_f * (0.62 + 0.62 * np.clip(env, 0, 1)) * gate, 0, 1)
-width_f = np.clip(width_f, 0.35, 1.0)
 
 # ------------------------------------------------------------------ performance
 P = ep.get("performance", {})

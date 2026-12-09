@@ -193,11 +193,11 @@ class Rig:
         top = self.line_full + 0.5
         yy = gy
         a = np.clip(yy - top[None, :] + 0.5, 0, 1) * np.clip(top[None, :] + gap[None, :] - yy + 0.5, 0, 1)
-        a *= (gap[None, :] > 0.6)
+        a *= np.clip((gap[None, :] - 0.6) / 4.0, 0, 1) * np.clip(0.55 + D / 12.0, 0, 1)  # small openings fade in, no hard sliver
         if a.max() > 0:
             rel = np.clip((yy - top[None, :]) / np.maximum(gap[None, :], 1), 0, 1)
             inner = np.zeros(roi.shape[:2] + (3,), np.float32)
-            dark = np.array([46, 16, 18], np.float32); tongue = np.array([150, 62, 64], np.float32)
+            dark = np.array([62, 24, 26], np.float32); tongue = np.array([150, 62, 64], np.float32)
             inner[:] = dark
             # tongue: lower part, centred
             tmask = np.clip((rel - 0.62) / 0.15, 0, 1) * np.clip(1 - np.abs(u[0][None, :]) / 0.75, 0, 1) * (D > 9)
