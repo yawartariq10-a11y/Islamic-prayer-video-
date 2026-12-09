@@ -1,0 +1,429 @@
+{
+  "series": "Plot Switch",
+  "episode": 1,
+  "slug": "ep01-earth-stops-spinning",
+  "title": "What If Earth Stopped Spinning in One Second?",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "frames": 1800,
+    "duration_s": 60
+  },
+  "label": "Illustrated thought experiment",
+  "voice": {
+    "engine": "kokoro-onnx 0.6 / Kokoro-82M v1.0 (Apache-2.0)",
+    "preset": "am_michael",
+    "speed": 1.0
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 6,
+      "shot": "city_fly",
+      "text": "If Earth stopped spinning in one second, would you stop with it? Lock in your guess.",
+      "pause_after": 0.9
+    },
+    {
+      "id": "speed",
+      "start": 6,
+      "end": 16,
+      "shot": "earth_diagram",
+      "text": "At the equator, you're already moving east at about one thousand and forty miles an hour. You don't feel it because the ground and the air around you are moving too.",
+      "graphic": "Ground speed at equator: ~1,040 mph"
+    },
+    {
+      "id": "stop",
+      "start": 16,
+      "end": 25,
+      "shot": "street_stop",
+      "text": "Now imagine only the solid Earth is forced to stop. Watch the ground-speed counter. It drops to zero. But the air and loose objects don't stop with it."
+    },
+    {
+      "id": "inertia",
+      "start": 25,
+      "end": 36,
+      "shot": "toy_car",
+      "text": "They keep moving east at first. That's inertia. It's the same reason you lurch forward when a car brakes: the car slows down, but your body keeps moving until something slows you down.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "latitude",
+      "start": 36,
+      "end": 47,
+      "shot": "globe_latitudes",
+      "text": "Here's the twist. The closer you are to the poles, the slower the surface was moving to start with. A point near the equator travels a much bigger circle in the same time.",
+      "pause_after": 0.35
+    },
+    {
+      "id": "reveal",
+      "start": 47,
+      "end": 55,
+      "shot": "presenter_globe",
+      "text": "So no, you wouldn't stop just because the ground did. And gravity wouldn't switch off. What changed was the ground's motion, not Earth's pull.",
+      "pause_after": 0.6
+    },
+    {
+      "id": "vote",
+      "start": 55,
+      "end": 60,
+      "shot": "vote_card",
+      "text": "Next: Earth gets rings, or all land ice melts? Comment A or B.",
+      "phoneme_fix": {
+        "Comment A or B": "kˈɑːmɛnt ˈeɪ ɔːɹ bˈiː"
+      },
+      "pin_start": 55.0
+    }
+  ],
+  "vote": {
+    "prompt": "Next episode?",
+    "choices": {
+      "A": "Earth gets rings",
+      "B": "All land ice melts"
+    },
+    "results": null,
+    "results_note": "Only fill with real comment counts supplied by the creator. Never invent a winner."
+  },
+  "facts": {
+    "equatorial_ground_speed_mph": 1040,
+    "latitude_compare": [
+      {
+        "lat": 0,
+        "mph": 1040,
+        "circle_mi": 24901
+      },
+      {
+        "lat": 60,
+        "mph": 520,
+        "circle_mi": 12451
+      }
+    ]
+  },
+  "events": [
+    {
+      "name": "t_drop",
+      "shot": "street_stop",
+      "word": "drops"
+    },
+    {
+      "name": "t_watch",
+      "shot": "street_stop",
+      "word": "Watch"
+    },
+    {
+      "name": "t_air",
+      "shot": "street_stop",
+      "word": "air",
+      "nth": 1
+    },
+    {
+      "name": "t_east",
+      "shot": "earth_diagram",
+      "word": "east",
+      "nth": 0
+    },
+    {
+      "name": "t_feel",
+      "shot": "earth_diagram",
+      "word": "don't",
+      "nth": 0
+    },
+    {
+      "name": "t_brake",
+      "shot": "toy_car",
+      "word": "brakes:"
+    },
+    {
+      "name": "t_replay",
+      "shot": "toy_car",
+      "word": "the",
+      "nth": 7,
+      "offset": -0.05
+    },
+    {
+      "name": "t_car_slows",
+      "shot": "toy_car",
+      "word": "slows",
+      "nth": 0
+    },
+    {
+      "name": "t_body",
+      "shot": "toy_car",
+      "word": "body"
+    },
+    {
+      "name": "t_hit_target",
+      "shot": "toy_car",
+      "word": "something"
+    },
+    {
+      "name": "t_inertia",
+      "shot": "toy_car",
+      "word": "inertia."
+    },
+    {
+      "name": "t_poles",
+      "shot": "globe_latitudes",
+      "word": "poles,"
+    },
+    {
+      "name": "t_point",
+      "shot": "globe_latitudes",
+      "word": "point"
+    },
+    {
+      "name": "t_bigger",
+      "shot": "globe_latitudes",
+      "word": "bigger"
+    },
+    {
+      "name": "t_gravity",
+      "shot": "presenter_globe",
+      "word": "gravity"
+    },
+    {
+      "name": "t_changed",
+      "shot": "presenter_globe",
+      "word": "changed"
+    },
+    {
+      "name": "t_no",
+      "shot": "presenter_globe",
+      "word": "no,"
+    }
+  ],
+  "performance": {
+    "seed": 4,
+    "points": [
+      {
+        "shot": "street_stop",
+        "event": "t_watch",
+        "offset": -0.1,
+        "hold": 1.6
+      },
+      {
+        "shot": "earth_diagram",
+        "event": "t_east",
+        "offset": 0.0,
+        "hold": 1.0
+      },
+      {
+        "shot": "globe_latitudes",
+        "event": "t_point",
+        "offset": 0.0,
+        "hold": 1.2
+      }
+    ],
+    "reactions": [
+      {
+        "shot": "street_stop",
+        "event": "t_drop",
+        "offset": 0.05,
+        "hold": 1.1,
+        "lurch_px": 28
+      }
+    ],
+    "brows": [
+      {
+        "shot": "globe_latitudes",
+        "event": "t_poles",
+        "offset": -1.1,
+        "hold": 0.5
+      },
+      {
+        "shot": "presenter_globe",
+        "event": "t_no",
+        "offset": 0.0,
+        "hold": 0.5
+      }
+    ],
+    "extra_blinks": [
+      {
+        "shot": "street_stop",
+        "event": "t_drop",
+        "offset": 1.3
+      }
+    ]
+  },
+  "audio": {
+    "music": {
+      "bpm": 96,
+      "gain": 1.0,
+      "dropouts": [
+        {
+          "shot": "street_stop",
+          "event": "t_drop",
+          "dur": 1.6,
+          "ramp": 1.2
+        }
+      ]
+    },
+    "sfx": [
+      {
+        "type": "ambience",
+        "at": 0.0,
+        "args": {
+          "d": 5.4,
+          "gain": 0.05
+        }
+      },
+      {
+        "type": "whoosh",
+        "shot": "earth_diagram",
+        "offset": -0.35,
+        "args": {
+          "d": 1.0,
+          "up": true,
+          "gain": 0.3
+        }
+      },
+      {
+        "type": "whoosh",
+        "shot": "street_stop",
+        "offset": -0.5,
+        "args": {
+          "d": 0.8,
+          "up": false,
+          "gain": 0.3
+        }
+      },
+      {
+        "type": "ambience",
+        "shot": "street_stop",
+        "args": {
+          "d": 5.6,
+          "gain": 0.045
+        }
+      },
+      {
+        "type": "power_down",
+        "shot": "street_stop",
+        "event": "t_drop",
+        "args": {
+          "d": 1.2,
+          "gain": 0.45
+        }
+      },
+      {
+        "type": "thud",
+        "shot": "street_stop",
+        "event": "t_drop",
+        "offset": 1.0,
+        "args": {
+          "f0": 55,
+          "d": 0.7,
+          "gain": 0.55
+        }
+      },
+      {
+        "type": "gust",
+        "shot": "street_stop",
+        "event": "t_drop",
+        "offset": 0.4,
+        "args": {
+          "d": 3.6,
+          "gain": 0.22
+        }
+      },
+      {
+        "type": "whoosh",
+        "shot": "toy_car",
+        "offset": -0.35,
+        "args": {
+          "d": 0.7,
+          "up": true,
+          "gain": 0.22
+        }
+      },
+      {
+        "type": "roll",
+        "shot": "toy_car",
+        "args": {
+          "d": 5.95,
+          "gain": 0.05
+        }
+      },
+      {
+        "type": "squeak",
+        "shot": "toy_car",
+        "event": "t_brake",
+        "args": {
+          "d": 0.3,
+          "gain": 0.1
+        }
+      },
+      {
+        "type": "tok",
+        "shot": "toy_car",
+        "event": "t_brake",
+        "offset": 0.32,
+        "args": {
+          "f0": 700,
+          "gain": 0.2
+        }
+      },
+      {
+        "type": "tok",
+        "shot": "toy_car",
+        "event": "t_hit_target",
+        "args": {
+          "f0": 260,
+          "gain": 0.3,
+          "d": 0.3
+        }
+      },
+      {
+        "type": "whoosh",
+        "shot": "globe_latitudes",
+        "offset": -0.35,
+        "args": {
+          "d": 0.8,
+          "up": true,
+          "gain": 0.22
+        }
+      },
+      {
+        "type": "pop",
+        "shot": "globe_latitudes",
+        "event": "t_bigger",
+        "offset": -0.2
+      },
+      {
+        "type": "pop",
+        "shot": "presenter_globe",
+        "event": "t_gravity",
+        "offset": -0.15
+      },
+      {
+        "type": "whoosh",
+        "shot": "vote_card",
+        "offset": -0.3,
+        "args": {
+          "d": 0.6,
+          "up": true,
+          "gain": 0.22
+        }
+      },
+      {
+        "type": "pop",
+        "shot": "vote_card",
+        "offset": 0.02
+      },
+      {
+        "type": "pop",
+        "shot": "vote_card",
+        "offset": 0.12
+      }
+    ]
+  },
+  "caption_display": {
+    "one thousand and forty": "1,040"
+  },
+  "caption_keep": [
+    "land ice",
+    "Earth gets rings",
+    "a much bigger circle",
+    "near the equator"
+  ]
+}

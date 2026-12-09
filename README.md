@@ -1,3 +1,23 @@
+# Plot Switch: 60-second "what if" science episodes
+
+**Episode 01: What If Earth Stopped Spinning in One Second?** is in `episodes/ep01-earth-stops-spinning/`:
+
+| File | What it is |
+|---|---|
+| `ep01-earth-stops-spinning.mp4` | The finished, voiced episode: 1080×1920, 30 fps, exactly 1,800 frames / 60.0 s |
+| `cover.png` | Cover / thumbnail, 1080×1920 |
+| `captions.srt` | Captions timed to the narration's words |
+| `episode.json` | Script, word cues, performance and audio cues, vote choices (A/B) |
+| `SCRIPT.md` | Final voiceover script with shot times |
+| `sources.md` | Fact-check, calculations and asset licences |
+| `presenter/` | Reusable Dr. Glitch assets: the reference PNG, rig plates (`base_no_hand.png`, `hand.png`), `rig.json`, the alpha presenter layer (`dr_glitch_presenter_alpha.webm`), `lipsync_track.json`, `narration.wav` |
+| `qa_report.md`, `qa_contact_sheet.png`, `qa_face_sheet.png` | Automated review |
+
+The reusable engine is in `plot_switch/`. To make the next episode, run the Claude Code skill
+`.claude/skills/plot-switch/SKILL.md`, for example `/plot-switch What if Earth had rings?`.
+
+---
+
 # Why Do We Pray Five Times a Day? — 3D reel
 
 A vertical 1080 × 1920, 30 fps reel of about 45 seconds, built and animated entirely

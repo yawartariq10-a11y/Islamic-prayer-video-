@@ -1,0 +1,136 @@
+"""Audio-driven lip-sync + performance track for the presenter rig.
+
+    .venv/bin/python plot_switch/lipsync.py episodes/<slug>   -> build/presenter_track.json
+
+Mouth shapes come from the finished narration:
+  * each word's phonemes (the TTS voice's own phonemiser) are spread over the word's
+    audio span (build/words.json, from the transcription of narration.wav),
+  * phonemes map to visemes (open, width),
+  * the narration's loudness envelope gates and scales the opening, so silence closes the mouth,
+  * a critically damped spring smooths the result.
+Blinks, the point, the reaction and body motion come from "performance" cues in episode.json.
+"""
+import json, math, os, random, re, sys
+import numpy as np
+import soundfile as sf
+
+ep_dir = sys.argv[1]
+B = os.path.join(ep_dir, "build")
+ep = json.load(open(os.path.join(ep_dir, "episode.json")))
+tl = json.load(open(os.path.join(B, "timeline.json")))
+words = json.load(open(os.path.join(B, "words.json")))["words"]
+FPS, N = tl["fps"], tl["frames"]
+
+try:
+    from kokoro_onnx.tokenizer import Tokenizer
+    tok = Tokenizer()
+    phon = lambda w: tok.phonemize(w, "en-us")
+except Exception:  # fallback: letters as rough phonemes
+    phon = lambda w: w.lower()
+
+# viseme table: (open 0..1, width 0..1 ; 1 = wide/neutral, low = rounded)
+V = {}
+for c in "ɑɔaæʌɐ": V[c] = (1.0, 1.0)
+for c in "ɛe": V[c] = (0.7, 1.0)
+for c in "ɪiᵻ": V[c] = (0.45, 1.0)
+for c in "oʊuɜɚ": V[c] = (0.6, 0.45)
+for c in "wɹ": V[c] = (0.3, 0.4)
+for c in "mbp": V[c] = (0.0, 0.95)
+for c in "fv": V[c] = (0.12, 0.95)
+for c in "θð": V[c] = (0.25, 1.0)
+for c in "szʃʒʧʤtdnlkɡŋhjɾʔ": V[c] = (0.28, 0.95)
+
+# loudness envelope of the narration (per frame)
+audio, sr = sf.read(os.path.join(B, "narration.wav"))
+if audio.ndim > 1: audio = audio.mean(1)
+hop = sr // FPS
+audio = np.pad(audio, (0, max(0, N * hop - len(audio))))
+env = np.array([np.sqrt(np.mean(audio[i * hop:(i + 1) * hop] ** 2) + 1e-12) for i in range(N)])
+env = env / np.percentile(env[env > 1e-3], 95)
+env = np.clip(env, 0, 1.2)
+
+# phoneme targets at 120 Hz then sampled per frame
+R = 120
+tgt_open = np.zeros(int(N / FPS * R) + R); tgt_w = np.ones_like(tgt_open)
+for w in words:
+    ph = [c for c in phon(re.sub(r"[^A-Za-z0-9' -]", "", w["w"])) if c in V]
+    if not ph: continue
+    s, e = w["start"], max(w["end"], w["start"] + 0.08)
+    # leave the first ~40 ms for lips to part
+    step = (e - s) / len(ph)
+    for k, c in enumerate(ph):
+        a, b = int((s + k * step) * R), int((s + (k + 1) * step) * R) + 1
+        o, wd = V[c]
+        tgt_open[a:b] = np.maximum(tgt_open[a:b], o) if o > 0 else o
+        tgt_w[a:b] = wd
+
+def spring(x, dt, omega):
+    y = np.zeros_like(x); v = 0.0; cur = x[0]
+    for i, t in enumerate(x):
+        a = omega * omega * (t - cur) - 2 * omega * v
+        v += a * dt; cur += v * dt; y[i] = cur
+    return y
+
+o_s = spring(tgt_open, 1 / R, 38.0); w_s = spring(tgt_w, 1 / R, 30.0)
+fr_t = np.arange(N) / FPS
+open_f = np.interp(fr_t, np.arange(len(o_s)) / R, o_s)
+width_f = np.interp(fr_t, np.arange(len(w_s)) / R, w_s)
+gate = np.clip((env - 0.05) / 0.25, 0, 1)
+open_f = np.clip(open_f * (0.62 + 0.62 * np.clip(env, 0, 1)) * gate, 0, 1)
+width_f = np.clip(width_f, 0.35, 1.0)
+
+# ------------------------------------------------------------------ performance
+P = ep.get("performance", {})
+rnd = random.Random(P.get("seed", 1))
+def shot_t(shot, key):
+    s = tl["shots"][shot]; return s["start"] + s[key]
+
+blink = np.zeros(N)
+t = 1.2
+blink_times = []
+while t < N / FPS:
+    blink_times.append(t); t += rnd.uniform(2.6, 4.8)
+for c in P.get("extra_blinks", []):
+    blink_times.append(shot_t(c["shot"], c["event"]) + c.get("offset", 0))
+prof = [0.35, 0.8, 1.0, 0.75, 0.35, 0.1]
+for bt in blink_times:
+    f0 = int(bt * FPS)
+    for k, v in enumerate(prof):
+        if 0 <= f0 + k < N: blink[f0 + k] = max(blink[f0 + k], v)
+
+def envelope(t0, rise, hold, fall):
+    x = np.zeros(N)
+    for i in range(N):
+        tt = i / FPS - t0
+        if tt < 0: continue
+        if tt < rise: x[i] = 0.5 - 0.5 * math.cos(math.pi * tt / rise)
+        elif tt < rise + hold: x[i] = 1
+        elif tt < rise + hold + fall: x[i] = 0.5 + 0.5 * math.cos(math.pi * (tt - rise - hold) / fall)
+    return x
+
+point = np.zeros(N)
+for c in P.get("points", []):
+    point = np.maximum(point, envelope(shot_t(c["shot"], c["event"]) + c.get("offset", 0), 0.3, c.get("hold", 1.4), 0.45))
+
+brow = np.zeros(N); lurch = np.zeros(N); tilt = np.zeros(N)
+for c in P.get("reactions", []):
+    t0 = shot_t(c["shot"], c["event"]) + c.get("offset", 0)
+    brow = np.maximum(brow, envelope(t0, 0.12, c.get("hold", 1.0), 0.6))
+    for i in range(N):
+        tt = i / FPS - t0
+        if tt >= 0:  # damped lurch toward east (screen right) and a little lean back
+            lurch[i] += c.get("lurch_px", 26) * math.exp(-tt * 3.2) * math.sin(min(tt * 9, math.pi / 2) + max(0, tt - 0.17) * 6)
+            tilt[i] += -1.6 * math.exp(-tt * 2.5) * math.sin(min(tt * 8, math.pi / 2))
+for c in P.get("brows", []):
+    brow = np.maximum(brow, 0.6 * envelope(shot_t(c["shot"], c["event"]) + c.get("offset", 0), 0.15, c.get("hold", 0.6), 0.4))
+
+breath = np.sin(2 * math.pi * fr_t / 3.6)
+bob = 2.0 * np.sin(2 * math.pi * fr_t / 3.6 + 0.6) + 1.5 * np.clip(env, 0, 1) * np.sin(2 * math.pi * fr_t * 1.7)
+
+frames = [{"open": round(float(open_f[i]), 3), "width": round(float(width_f[i]), 3), "blink": round(float(blink[i]), 3),
+           "point": round(float(point[i]), 3), "brow": round(float(brow[i]), 3), "lurch_x": round(float(lurch[i]), 2),
+           "tilt": round(float(tilt[i]), 3), "breath": round(float(breath[i]), 3), "bob": round(float(bob[i]), 2)}
+          for i in range(N)]
+json.dump({"fps": FPS, "frames": frames}, open(os.path.join(B, "presenter_track.json"), "w"))
+talk = (open_f > 0.08).mean()
+print(f"presenter track: {N} frames, mouth open {talk:.0%} of the time, {len(blink_times)} blinks, max point {point.max():.2f}")

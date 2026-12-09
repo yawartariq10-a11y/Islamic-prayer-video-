@@ -3,3 +3,5 @@ out/stills/
 out/prev/
 __pycache__/
 *.blend1
+.venv/
+episodes/*/build/
