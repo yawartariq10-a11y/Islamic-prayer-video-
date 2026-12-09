@@ -97,7 +97,7 @@ for i in samples:
 check("'Illustrated thought experiment' label on screen", lab_ok == len(samples), f"{lab_ok}/{len(samples)} sampled frames")
 vs = tl["shots"]["vote_card"]["f0"]
 def card_border(img, y, col):
-    px = np.asarray(img.crop((78, y, 86, y + 200))).astype(int).reshape(-1, 3)
+    px = np.asarray(img.crop((924, y, 932, y + 200))).astype(int).reshape(-1, 3)  # right border (icons overlap the left)
     return (np.abs(px - np.array(col)).sum(1) < 120).mean() > 0.3
 vf = [vs + 1, vs + 75, 1800]
 okA = all(card_border(F(i), 500, (255, 158, 38)) for i in vf); okB = all(card_border(F(i), 806, (64, 178, 255)) for i in vf)
@@ -118,7 +118,11 @@ scores, tiles = [], []
 _rc = json.load(open(os.path.join(ep_dir, "presenter", "rig_config.json"))) if os.path.exists(os.path.join(ep_dir, "presenter", "rig_config.json")) else {}
 REG = tuple(_rc.get("face_region", (395, 190, 660, 360)))   # brows/eyes/nose/cheeks (excludes mouth); reference px
 TILE = _rc.get("face_tile", (330, 150, 730, 560))
+_trk = json.load(open(os.path.join(B, "presenter_track.json")))["frames"]
 for i in range(15, 1800, 60):
+    # compare neutral poses only: blinks, the lean/point and brow reactions are meant to differ
+    while i < 1799 and (_trk[i]["blink"] > 0.1 or _trk[i]["point"] > 0.15 or _trk[i].get("brow", 0) > 0.15):
+        i += 3
     t = i / 30; sc, px, py, trans = face_box(t)
     if trans and not (tl["shots"]["presenter_globe"]["start"] + 0.8 <= t <= tl["shots"]["presenter_globe"]["end"] - 0.6):
         continue

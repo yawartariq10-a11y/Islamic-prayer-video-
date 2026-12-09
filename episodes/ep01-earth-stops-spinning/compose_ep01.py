@@ -528,7 +528,7 @@ def render_frame(f, save_presenter=None):
     fn = SHOT_FN[s]
     c = fn(t, f - SH[s]["f0"], pstate) if s == "street_stop" else fn(t, f - SH[s]["f0"])
     i = ORDER.index(s)
-    if i > 0 and f - SH[s]["f0"] < XF and s not in ("presenter_globe",):
+    if i > 0 and f - SH[s]["f0"] < XF and s not in ("presenter_globe", "vote_card"):
         prev = ORDER[i - 1]
         k = (f - SH[s]["f0"] + 1) / (XF + 1)
         pf = f - SH[prev]["f0"]
