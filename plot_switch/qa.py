@@ -4,7 +4,7 @@
 
 Checks: container (duration, frames, size, fps, audio), loudness, narration vs script
 (fresh transcription of the MP4), caption sync and safe zone, vote card on screen for the
-last 5 s with both choices, label on every sampled frame, and face consistency of the host.
+last 5 s with both choices, the corner label on every sampled frame (or on none when turned off), and face consistency of the host.
 """
 import difflib, json, os, re, subprocess, sys
 import numpy as np
@@ -94,7 +94,10 @@ lab_ok = 0; samples = list(range(1, 1801, 30))
 for i in samples:
     reg = np.asarray(F(i).crop((56, 204, 300, 238))).astype(int)
     lab_ok += ((reg.min(2) > 200).sum() > 150)
-check("'Illustrated thought experiment' label on screen", lab_ok == len(samples), f"{lab_ok}/{len(samples)} sampled frames")
+if ep.get("label"):
+    check(f"{ep['label']!r} label on screen", lab_ok == len(samples), f"{lab_ok}/{len(samples)} sampled frames")
+else:
+    check("Corner label off (episode.json label: null)", lab_ok == 0, f"label found on {lab_ok}/{len(samples)} sampled frames")
 vs = tl["shots"]["vote_card"]["f0"]
 def card_border(img, y, col):
     px = np.asarray(img.crop((924, y, 932, y + 200))).astype(int).reshape(-1, 3)  # right border (icons overlap the left)

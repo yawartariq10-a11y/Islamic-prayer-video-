@@ -4,7 +4,7 @@
     (default: all 1800 frames -> build/frames/%04d.png, resumable)
 
 Layer order: background shot -> shot graphics -> presenter (separate layer, also saved
-as build/presenter_layer/%04d.png RGBA) -> captions -> "Illustrated thought experiment" label.
+as build/presenter_layer/%04d.png RGBA) -> captions -> optional corner label (episode.json "label").
 """
 import argparse, json, math, os, re, sys
 import numpy as np
@@ -548,8 +548,9 @@ def render_frame(f, save_presenter=None):
     gfx.over(c, pl, int(px), int(py))
     draw_caption(c, t)
     # label
-    gfx.rounded_rect(c, 40, 196, 40 + gfx.text_width(EP["label"], 28, "Montserrat-SemiBold") + 44, 244, 24, INK, 0.55)
-    gfx.text(c, EP["label"], 62, 220, 28, "Montserrat-SemiBold", (0.95, 0.95, 0.95), anchor="lm")
+    if EP.get("label"):  # optional corner label; null in episode.json turns it off
+        gfx.rounded_rect(c, 40, 196, 40 + gfx.text_width(EP["label"], 28, "Montserrat-SemiBold") + 44, 244, 24, INK, 0.55)
+        gfx.text(c, EP["label"], 62, 220, 28, "Montserrat-SemiBold", (0.95, 0.95, 0.95), anchor="lm")
     return gfx.to_rgb8(c)
 
 
@@ -572,8 +573,9 @@ def render_cover(path):
     pl = gfx.from_rgba8(fr)
     shd = np.zeros_like(pl); shd[..., 3] = cv2.GaussianBlur(pl[..., 3], (0, 0), 14) * 0.45
     gfx.over(c, shd, -22, 1150); gfx.over(c, pl, -36, 1140)
-    gfx.rounded_rect(c, 40, 196, 40 + gfx.text_width(EP["label"], 28, "Montserrat-SemiBold") + 44, 244, 24, INK, 0.55)
-    gfx.text(c, EP["label"], 62, 220, 28, "Montserrat-SemiBold", (0.95, 0.95, 0.95), anchor="lm")
+    if EP.get("label"):  # optional corner label; null in episode.json turns it off
+        gfx.rounded_rect(c, 40, 196, 40 + gfx.text_width(EP["label"], 28, "Montserrat-SemiBold") + 44, 244, 24, INK, 0.55)
+        gfx.text(c, EP["label"], 62, 220, 28, "Montserrat-SemiBold", (0.95, 0.95, 0.95), anchor="lm")
     Image.fromarray(gfx.to_rgb8(c)).save(path)
     print("cover ->", path)
 

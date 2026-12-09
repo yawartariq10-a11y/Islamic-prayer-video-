@@ -10,7 +10,7 @@
   "frames": 1800,
   "duration_s": 60
  },
- "label": "Illustrated thought experiment",
+ "label": null,
  "voice": {
   "engine": "kokoro-onnx 0.6 / Kokoro-82M v1.0 (Apache-2.0)",
   "preset": "am_michael",
