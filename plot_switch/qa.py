@@ -111,11 +111,13 @@ def face_box(t):
     # matches compose: base placement unless in the presenter_globe shot
     s = tl["shots"]["presenter_globe"]
     big = s["start"] + 0.8 <= t <= s["end"] - 0.6
-    sc, px, py = (0.62, -36, 1194) if big else (0.56, -34, 1262)
+    sc, px, py = ep["presenter_place"]["big" if big else "base"][:3]
     return sc, px, py, s["start"] <= t <= s["end"]
 def gray(im): return np.asarray(im.convert("L")).astype(np.float32)
 scores, tiles = [], []
-REG = (395, 190, 660, 360)   # brows/eyes/nose/cheeks (excludes mouth); reference px
+_rc = json.load(open(os.path.join(ep_dir, "presenter", "rig_config.json"))) if os.path.exists(os.path.join(ep_dir, "presenter", "rig_config.json")) else {}
+REG = tuple(_rc.get("face_region", (395, 190, 660, 360)))   # brows/eyes/nose/cheeks (excludes mouth); reference px
+TILE = _rc.get("face_tile", (330, 150, 730, 560))
 for i in range(15, 1800, 60):
     t = i / 30; sc, px, py, trans = face_box(t)
     if trans and not (tl["shots"]["presenter_globe"]["start"] + 0.8 <= t <= tl["shots"]["presenter_globe"]["end"] - 0.6):
@@ -130,7 +132,7 @@ for i in range(15, 1800, 60):
             d = np.abs(G[dy:dy + rg.shape[0], dx:dx + rg.shape[1]] - rg)[ra].mean()
             best = min(best, d)
     scores.append(best)
-    tiles.append(fr.crop((int(px + 330 * sc), int(py + 150 * sc), int(px + 730 * sc), int(py + 560 * sc))).resize((180, 184)))
+    tiles.append(fr.crop((int(px + TILE[0] * sc), int(py + TILE[1] * sc), int(px + TILE[2] * sc), int(py + TILE[3] * sc))).resize((180, 184)))
 check("Host face matches the reference (brows/eyes/nose, mouth excluded)", max(scores) < 14,
       f"mean abs diff {np.mean(scores):.1f}, worst {max(scores):.1f} (0-255 gray, {len(scores)} samples)")
 track = json.load(open(os.path.join(B, "presenter_track.json")))["frames"]

@@ -4,8 +4,9 @@ The face is never replaced: the rig keeps the reference pixels and adds
   * a jaw/lower-lip warp with a drawn mouth interior (teeth, tongue) for lip-sync,
   * eyelids that close over the real eyes for blinks,
   * a brow-raise warp for reactions,
-  * the pointing hand cut out on its own layer (the coat behind it inpainted) so it
-    can lift and jab toward an on-screen target,
+  * either the pointing hand cut out on its own layer (the coat behind it inpainted) so it
+    can lift and jab toward an on-screen target, or, for a hands-free reference
+    (rig_config.json "hand": null), a lean and glance toward the target,
   * whole-body breathing, sway and an inertia "lurch".
 
     python plot_switch/presenter.py build  REF.png  OUT_DIR       # rig assets + rig.json
@@ -27,15 +28,46 @@ def _smooth(a, k=9):
     return np.convolve(pad, ker, mode="valid")
 
 
+# Face landmarks of the original (hand + globe) reference. A reference with other framing
+# supplies its own values in OUT_DIR/rig_config.json (same keys; "hand": null = no hand layer).
+DEFAULT_CFG = {
+    "lip_prior": [[452, 376], [460, 379], [480, 384], [500, 386], [540, 383], [580, 377], [600, 372], [620, 363], [633, 357]],
+    "eye_boxes": [[400, 258, 500, 300], [558, 246, 640, 290]],
+    "brows": [[372, 185, 505, 258], [545, 176, 655, 238]],
+    "jaw_box": [356, 296, 724, 604], "jaw_bottom": 575, "gap_max": 34,
+    "skin_mouth_box": [520, 400, 560, 410],
+    "hand": {"bbox": [340, 660, 660, 935], "pivot": [398, 878], "tip": [642, 694], "neck_cols": [452, 640]},
+    "lean_point": None,
+    "pad_bottom": 0,   # rows of edge-replicated body added below a waist crop, so tilts never expose the cut
+}
+
+
 def build(ref_png, out_dir):
     os.makedirs(out_dir, exist_ok=True)
+    cfg = dict(DEFAULT_CFG)
+    cp = os.path.join(out_dir, "rig_config.json")
+    if os.path.exists(cp):
+        cfg.update(json.load(open(cp)))
     im = np.array(Image.open(ref_png).convert("RGBA")).astype(np.uint8)
+    if cfg["pad_bottom"]:
+        im = np.concatenate([im, np.repeat(im[-1:], cfg["pad_bottom"], 0)], 0)
     rgb = im[..., :3].astype(int)
     R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     skin = (R > 140) & (R - B > 55) & (R >= G)
+    if cfg["hand"] is None:
+        Image.fromarray(im).save(os.path.join(out_dir, "base_no_hand.png"))
+        hp = os.path.join(out_dir, "hand.png")
+        if os.path.exists(hp):
+            os.remove(hp)
+    else:
+        _cut_hand(im, skin, cfg["hand"], out_dir)
+    _landmarks(im, rgb, skin, cfg, out_dir)
+
+
+def _cut_hand(im, skin, hcfg, out_dir):
 
     # --- pointing hand: skin pixels in the hand box, holes closed
-    hb = (340, 660, 660, 935)  # x0 y0 x1 y1 in reference pixels
+    hb = tuple(hcfg["bbox"])  # x0 y0 x1 y1 in reference pixels
     hand = np.zeros(skin.shape, np.uint8)
     hand[hb[1]:hb[3], hb[0]:hb[2]] = skin[hb[1]:hb[3], hb[0]:hb[2]]
     hand = cv2.morphologyEx(hand, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
@@ -53,7 +85,7 @@ def build(ref_png, out_dir):
     base = im.copy(); base[..., :3] = np.where(hole[..., None] > 0, base_rgb, im[..., :3])
     # the turtleneck behind the hand is near-black fabric: fill each row of the hole (inside the
     # turtleneck's column) with that row's own visible fabric shade, then soften vertically
-    X0n, X1n = 452, 640
+    X0n, X1n = hcfg["neck_cols"]
     fill = base[..., :3].astype(np.float32).copy()
     last = im[640, 520, :3].astype(np.float32)
     rowcol = np.zeros((im.shape[0], 3), np.float32)
@@ -71,34 +103,40 @@ def build(ref_png, out_dir):
     Image.fromarray(base).save(os.path.join(out_dir, "base_no_hand.png"))
     Image.fromarray(hand_rgba).save(os.path.join(out_dir, "hand.png"))
 
-    # --- lip line: darkest pixel per column between the lips
-    xs = np.arange(452, 634)
+
+def _landmarks(im, rgb, skin, cfg, out_dir):
+    # --- lip line: prior curve read off the reference, refined to the darkest pixel within +-4 px
+    lp = np.array(cfg["lip_prior"], float)
+    xs = np.arange(int(lp[0, 0]), int(lp[-1, 0]) + 1)
     lum = rgb.sum(-1)
-    # prior curve read off the reference, refined to the darkest pixel within +-4 px
-    prior = np.interp(xs, [452, 460, 480, 500, 540, 580, 600, 620, 633], [376, 379, 384, 386, 383, 377, 372, 363, 357])
+    prior = np.interp(xs, lp[:, 0], lp[:, 1])
     line = np.array([int(p) - 4 + np.argmin(lum[int(p) - 4:int(p) + 5, x]) for x, p in zip(xs, prior)], float)
     line = _smooth(line, 9)
 
     # --- eyes: non-skin pixels inside each eye box -> top / bottom curves per column
     eyes = []
-    for (x0, y0, x1, y1) in [(400, 258, 500, 300), (558, 246, 640, 290)]:
+    for (x0, y0, x1, y1) in cfg["eye_boxes"]:
         m = ~skin[y0:y1, x0:x1]
         m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
         cols = [x for x in range(m.shape[1]) if m[:, x].sum() >= 3]
         top = [int(np.argmax(m[:, x])) + y0 for x in cols]
         bot = [int(m.shape[0] - 1 - np.argmax(m[::-1, x])) + y0 for x in cols]
         lidc = rgb[y0 - 14:y0 - 4, x0 + 10:x1 - 10].reshape(-1, 3).mean(0)  # lid skin above the lash
-        eyes.append({"x": [x + x0 for x in cols], "top": _smooth(top, 5).tolist(),
-                     "bot": _smooth(bot, 5).tolist(), "lid_rgb": lidc.round().tolist()})
+        cx = np.array(cols, float)
+        # smooth eyelid contours: low-order fits keep the lash line clean (pupil shadows make raw edges jagged)
+        topf = np.polyval(np.polyfit(cx, top, 3), cx); botf = np.polyval(np.polyfit(cx, bot, 2), cx)
+        eyes.append({"x": [x + x0 for x in cols], "top": topf.round(2).tolist(),
+                     "bot": botf.round(2).tolist(), "lid_rgb": lidc.round().tolist()})
 
     rig = {
         "size": [im.shape[1], im.shape[0]],
-        "mouth": {"x": xs.tolist(), "line": line.round(2).tolist(), "gap_max": 34,
-                  "jaw_box": [356, 296, 724, 604], "jaw_bottom": 575},
+        "mouth": {"x": xs.tolist(), "line": line.round(2).tolist(), "gap_max": cfg["gap_max"],
+                  "jaw_box": cfg["jaw_box"], "jaw_bottom": cfg["jaw_bottom"]},
         "eyes": eyes,
-        "brows": [[372, 185, 505, 258], [545, 176, 655, 238]],
-        "hand": {"pivot": [398, 878], "bbox": list(hb)},
-        "skin_mouth": rgb[400:410, 520:560].reshape(-1, 3).mean(0).round().tolist(),
+        "brows": cfg["brows"],
+        "hand": cfg["hand"],
+        "lean_point": cfg["lean_point"],
+        "skin_mouth": rgb[cfg["skin_mouth_box"][1]:cfg["skin_mouth_box"][3], cfg["skin_mouth_box"][0]:cfg["skin_mouth_box"][2]].reshape(-1, 3).mean(0).round().tolist(),
     }
     json.dump(rig, open(os.path.join(out_dir, "rig.json"), "w"), indent=1)
     print("rig assets ->", out_dir)
@@ -109,7 +147,8 @@ class Rig:
     def __init__(self, d):
         self.rig = json.load(open(os.path.join(d, "rig.json")))
         self.base = np.array(Image.open(os.path.join(d, "base_no_hand.png"))).astype(np.float32)
-        self.hand = np.array(Image.open(os.path.join(d, "hand.png"))).astype(np.float32)
+        hp = os.path.join(d, "hand.png")
+        self.hand = np.array(Image.open(hp)).astype(np.float32) if self.rig.get("hand") and os.path.exists(hp) else None
         m = self.rig["mouth"]
         self.mx = np.array(m["x"]); self.mline = np.array(m["line"])
         x0, y0, x1, y1 = m["jaw_box"]
@@ -136,7 +175,8 @@ class Rig:
         t = np.clip((gy - line) / (jb - line), 0, 1)
         v_below = 1 - (3 * t ** 2 - 2 * t ** 3)
         ta = np.clip((gy - (line - 40)) / 40, 0, 1)
-        v_above = (1 - prof) * (3 * ta ** 2 - 2 * ta ** 3)
+        ps = np.clip(1 - (u / 1.35) ** 2, 0, 1) ** 1.2                 # smooth width falloff (no seam at the corners)
+        v_above = (1 - ps) * (3 * ta ** 2 - 2 * ta ** 3)
         V = np.where(below, v_below, v_above)
         dy = D * wx * V
         # rounding: pull lips toward the centre
@@ -225,7 +265,7 @@ class Rig:
             roi[..., :3] = roi[..., :3] * (1 - a_lid[..., None]) + lidc * a_lid[..., None]
             lashc = np.array([38, 24, 20], np.float32)
             roi[..., :3] = roi[..., :3] * (1 - a_lash[..., None]) + lashc * a_lash[..., None]
-            roi[..., :3] = roi[..., :3] * (1 - 0.12 * a_cr[..., None] * a_lid[..., None])
+            roi[..., :3] = roi[..., :3] * (1 - 0.07 * a_cr[..., None] * a_lid[..., None])
 
     # full frame ----------------------------------------------------------------
     def frame(self, st):
@@ -233,6 +273,21 @@ class Rig:
         self._mouth(img, st.get("open", 0), st.get("width", 1))
         self._brows(img, st.get("brow", 0))
         self._blink(img, st.get("blink", 0))
+        Hh, Ww = img.shape[:2]
+        br = st.get("breath", 0)
+        tilt = st.get("tilt", 0)
+        lurch = st.get("lurch_x", 0)
+        if self.hand is None:
+            # hands-free reference: "point" = lean and glance toward the target on the right
+            lp = self.rig.get("lean_point") or {"tilt": -3.0, "dx": 14.0, "brow": 0.35}
+            p = st.get("point", 0)
+            tilt += p * lp["tilt"]; lurch += p * lp["dx"]
+            if p > 0.02:
+                self._brows(img, min(1.0, p * lp["brow"]))
+            M = cv2.getRotationMatrix2D((Ww * 0.5, Hh), tilt, 1.0 + 0.006 * br)
+            M[0, 2] += lurch; M[1, 2] += st.get("bob", 0)
+            img = cv2.warpAffine(img, M, (Ww, Hh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+            return np.clip(img, 0, 255).astype(np.uint8)
         # pointing hand: rotate about the wrist, upward (negative angle = counter-clockwise on screen)
         ang = st.get("point", 0) * 22.0
         jab = st.get("point", 0) * 14.0
@@ -245,9 +300,6 @@ class Rig:
         img[..., :3] = img[..., :3] * (1 - ha) + hand[..., :3] * ha
         img[..., 3:4] = np.maximum(img[..., 3:4], hand[..., 3:4])
         # whole body: breathing scale, tilt and lurch (pivot at bottom centre)
-        Hh, Ww = img.shape[:2]
-        br = st.get("breath", 0)
-        tilt = st.get("tilt", 0)
         M = cv2.getRotationMatrix2D((Ww * 0.5, Hh), tilt, 1.0 + 0.006 * br)
         M[0, 2] += st.get("lurch_x", 0); M[1, 2] += st.get("bob", 0)
         img = cv2.warpAffine(img, M, (Ww, Hh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
@@ -255,8 +307,11 @@ class Rig:
 
     def fingertip(self, st):
         """Reference-pixel position of the index fingertip for a given state."""
+        if self.hand is None:
+            ex = self.rig["eyes"][-1]
+            return ex["x"][-1] + st.get("lurch_x", 0), float(np.mean(ex["top"]))
         ang = st.get("point", 0) * 22.0; jab = st.get("point", 0) * 14.0
-        px, py = self.rig["hand"]["pivot"]; tx, ty = 642, 694
+        px, py = self.rig["hand"]["pivot"]; tx, ty = self.rig["hand"].get("tip", [642, 694])
         a = math.radians(-ang)
         x = px + (tx - px) * math.cos(a) - (ty - py) * math.sin(a) + jab * math.cos(a)
         y = py + (tx - px) * math.sin(a) + (ty - py) * math.cos(a) + jab * math.sin(a)

@@ -409,8 +409,9 @@ SHOT_FN = {"city_fly": sh_city_fly, "earth_diagram": sh_earth_diagram, "street_s
 
 
 # ----------------------------------------------------------------------------- presenter placement
-BASE_SCALE, BASE_X, BASE_Y = 0.56, -34, 1262   # lower-left, waist-up (bottom of the PNG runs off-frame)
-BIG_SCALE, BIG_X, BIG_Y = 0.62, -36, 1194
+# lower-left, waist-up (bottom of the PNG runs off-frame); shared with qa.py via episode.json
+BASE_SCALE, BASE_X, BASE_Y = EP["presenter_place"]["base"]
+BIG_SCALE, BIG_X, BIG_Y = EP["presenter_place"]["big"]
 
 
 def presenter_place(t):
