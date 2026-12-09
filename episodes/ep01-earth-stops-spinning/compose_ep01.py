@@ -89,23 +89,25 @@ def fade(t, t0, d=0.25):
     return ease((t - t0) / d)
 
 
-def readout(c, t, value, label="GROUND SPEED", sub="solid Earth at the equator", color=WHITE, alpha=1.0, live=True, y=300, pulse=0.0):
-    """Top-centre speed readout panel. value in mph (float) or text."""
+def readout(c, t, value, label="GROUND SPEED", sub="AT THE EQUATOR", color=WHITE, alpha=1.0, live=True, y=780, pulse=0.0, left=40):
+    """Live speed readout, left side at mid-height (unboxed, like a broadcast lower-third). value in mph."""
     if alpha <= 0: return None
-    x0, x1, y0, y1 = 170, 910, y - 62, y + 160
-    gfx.rounded_rect(c, x0, y0, x1, y1, 34, INK, 0.70 * alpha, border=((1, 1, 1), 2.5) if pulse <= 0 else (YELLOW, 2.5 + 5 * pulse))
+    v = value if isinstance(value, str) else f"{int(round(value)):,}"
+    vw = gfx.text_width(v, 104, "Montserrat-Black"); uw = gfx.text_width(" mph", 48, "Montserrat-ExtraBold")
+    sw = gfx.text_width(sub, 24, "Montserrat-ExtraBold") + 5 * len(sub)
+    x0, y0, x1, y1 = left, y - 70, left + max(vw + uw, 420, sw) + 48, y + 112
+    # soft legibility scrim, no hard box
+    gfx.rounded_rect(c, x0, y0, x1, y1, 28, INK, 0.38 * alpha)
     if pulse > 0:
-        gfx.rounded_rect(c, x0 - 10 * pulse, y0 - 10 * pulse, x1 + 10 * pulse, y1 + 10 * pulse, 40, YELLOW, 0.18 * pulse * alpha)
-    gfx.text(c, label, 540, y - 22, 34, "Montserrat-ExtraBold", (0.85, 0.9, 1.0), anchor="mm", alpha=alpha, tracking=4)
+        gfx.rounded_rect(c, x0 - 6 * pulse, y0 - 6 * pulse, x1 + 6 * pulse, y1 + 6 * pulse, 32, YELLOW, 0.22 * pulse * alpha)
+    lx = left + 24
     if live:
         on = 0.55 + 0.45 * math.sin(t * 6)
-        dot(c, x0 + 46, y - 22, 9, RED, alpha * on)
-    v = value if isinstance(value, str) else f"{int(round(value)):,}"
-    vw = gfx.text_width(v, 118, "Montserrat-Black"); uw = gfx.text_width(" mph", 54, "Montserrat-ExtraBold")
-    xs = 540 - (vw + uw) / 2
-    gfx.text(c, v, xs, y + 96, 118, "Montserrat-Black", color, anchor="ls", alpha=alpha)
-    gfx.text(c, " mph", xs + vw, y + 96, 54, "Montserrat-ExtraBold", color, anchor="ls", alpha=alpha)
-    gfx.text(c, sub, 540, y + 132, 28, "Montserrat-SemiBold", (0.75, 0.8, 0.88), anchor="mm", alpha=alpha)
+        dot(c, lx + 8, y - 40, 8, RED, alpha * on); lx += 28
+    gfx.text(c, label, lx, y - 40, 30, "Montserrat-ExtraBold", (0.92, 0.95, 1.0), anchor="lm", alpha=alpha, tracking=5, shadow=4)
+    gfx.text(c, v, left + 20, y + 60, 104, "Montserrat-Black", color, anchor="ls", alpha=alpha, shadow=6)
+    gfx.text(c, " mph", left + 20 + vw, y + 60, 48, "Montserrat-ExtraBold", color, anchor="ls", alpha=alpha, shadow=4)
+    gfx.text(c, sub, left + 24, y + 90, 24, "Montserrat-ExtraBold", (0.85, 0.88, 0.95), anchor="lm", alpha=alpha, tracking=5, shadow=3)
     return (x0, y0, x1, y1)
 
 
@@ -113,21 +115,21 @@ def readout(c, t, value, label="GROUND SPEED", sub="solid Earth at the equator",
 def sh_city_fly(t, lf):
     c = plate("city_fly", lf)
     a = fade(t, 0.15) * (1 - fade(t, SH["city_fly"]["end"] - 0.35, 0.3))
-    readout(c, t, 1040, sub="your ground speed at the equator", alpha=a)
+    readout(c, t, 1040, sub="AT THE EQUATOR · YOU", alpha=a)
     # guess chips during the beat
     tg = 3.55
     if t > tg:
         k = back_out((t - tg) / 0.35)
-        gfx.text(c, "LOCK IN YOUR GUESS", 540, 640, 50, "Montserrat-Black", YELLOW, anchor="mm", alpha=min(1, k), stroke=6, stroke_color=INK)
+        gfx.text(c, "LOCK IN YOUR GUESS", 540, 440, 50, "Montserrat-Black", YELLOW, anchor="mm", alpha=min(1, k), stroke=6, stroke_color=INK)
         for i, (lab, col) in enumerate((("You stop too", (0.95, 0.35, 0.3)), ("You keep moving", (0.25, 0.7, 1.0)))):
             kk = back_out((t - tg - 0.12 * (i + 1)) / 0.35)
             if kk <= 0: continue
-            pill(c, 540, 730 + i * 96, lab, 40, WHITE, col, 0.92, alpha=min(1, kk))
+            pill(c, 540, 530 + i * 92, lab, 40, WHITE, col, 0.92, alpha=min(1, kk))
         # 1-second ring timer
         pr = min(1, (t - tg - 0.3) / 1.2)
         if pr > 0:
             ang = np.linspace(-math.pi / 2, -math.pi / 2 + 2 * math.pi * pr, 80)
-            gfx.poly(c, np.stack([540 + 34 * np.cos(ang), 920 + 34 * np.sin(ang)], 1), YELLOW, 8)
+            gfx.poly(c, np.stack([540 + 28 * np.cos(ang), 722 + 28 * np.sin(ang)], 1), YELLOW, 8)
     return c
 
 
@@ -219,14 +221,12 @@ def sh_street_stop(t, lf, pstate=None):
     tw = S["t_watch"]
     if tw - 0.1 < lt < S["t_drop"] + 1.2:
         pulse = 0.5 + 0.5 * math.sin((lt - tw) * 7)
-    sub = "solid Earth at the equator" if td < 1 else "the ground has stopped"
-    box = readout(c, t, v, sub=sub, color=col, alpha=fade(lt, 0.0, 0.3), pulse=pulse * 0.8, live=td < 1)
+    sub = "SOLID GROUND · EQUATOR" if td < 1 else "GROUND HAS STOPPED"
+    box = readout(c, t, v, sub=sub, color=col, alpha=fade(lt, 0.0, 0.3), pulse=pulse * 0.8, live=td < 1, y=820, left=448)
     if td >= 0 and td < 1.1:  # motion streak on the dropping number
         pass
     # presenter guide line from fingertip to the counter (while pointing)
-    if pstate is not None and box is not None:
-        tip, k = pstate
-        guide_line(c, tip, (540, box[3] + 8), k)
+    # (the host's raised point aims up-right at this readout; no guide line over his face)
     # separate eastward arrows: air (sky) and loose objects (street)
     ka = back_out((td - 0.25) / 0.45)
     if ka > 0:
@@ -457,7 +457,7 @@ def caption_chunks():
     WEAK = {"the", "a", "an", "and", "of", "to", "in", "at", "on", "is", "was", "only", "one", "much", "near",
             "your", "you", "when", "but", "or", "all", "so", "just", "with", "until", "about", "thousand", "are"}
     def cost(ch):
-        n = len(ch); c = {1: 6, 2: 1.2, 3: 0, 4: 0.3, 5: 2.5}.get(n, 99)
+        n = len(ch); c = {1: 3.2, 2: 0, 3: 0.2, 4: 1.6, 5: 9.0}.get(n, 99)
         last = re.sub(r"[^a-z]", "", ch[-1]["w"].lower())
         if last in WEAK and ch[-1]["w"][-1] not in ".?!,:": c += 4
         return c
@@ -487,17 +487,17 @@ def draw_caption(c, t):
     for cp in CAPS:
         if cp["start"] - 0.02 <= t < cp["end"]:
             ws = [w["w"] for w in cp["words"]]
-            size = 62
+            size = 80
             full = " ".join(ws)
-            while gfx.text_width(full, size, "Montserrat-Black") > 820: size -= 2
+            while gfx.text_width(full, size, "Montserrat-BlackItalic") > 820: size -= 2
             k = back_out((t - cp["start"]) / 0.16)
-            x = 540 - gfx.text_width(full, size, "Montserrat-Black") / 2
+            x = 540 - gfx.text_width(full, size, "Montserrat-BlackItalic") / 2
             for w in cp["words"]:
                 active = w["start"] - 0.02 <= t
                 col = YELLOW if (w["start"] - 0.02 <= t < w["end"] + 0.05) else WHITE
-                gfx.text(c, w["w"], x, y, size, "Montserrat-Black", col, anchor="lm", stroke=7, stroke_color=INK,
+                gfx.text(c, w["w"], x, y, size, "Montserrat-BlackItalic", col, anchor="lm", stroke=8, stroke_color=INK,
                          alpha=min(1, k) * (1.0 if active else 0.92))
-                x += gfx.text_width(w["w"] + " ", size, "Montserrat-Black")
+                x += gfx.text_width(w["w"] + " ", size, "Montserrat-BlackItalic")
             return
 
 

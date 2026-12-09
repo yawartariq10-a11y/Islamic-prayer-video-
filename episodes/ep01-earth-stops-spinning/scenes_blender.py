@@ -147,10 +147,10 @@ def new_scene(name, frames):
     sc.render.resolution_x, sc.render.resolution_y = RES
     sc.render.fps = FPS
     sc.frame_start, sc.frame_end = 1, frames
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
     sc.render.image_settings.file_format = "PNG"
     sc.render.film_transparent = False
-    sc.view_settings.exposure = -0.7
+    sc.view_settings.exposure = -0.55
     return sc
 
 
@@ -190,7 +190,23 @@ def palm(coll, loc, h=8.0, lean=(0, 0), seed=0, mats=None):
     return root
 
 
-def build_city(coll, seed=7, x_range=(-140, 520), near_detail=True):
+def traffic_light(coll, loc, sd, mats):
+    if "signal_dark" not in mats:
+        mats["signal_dark"] = mat("signal_dark", (0.05, 0.05, 0.05), 0.5)
+        mats["sig_r"] = mat("sig_r", (1, 0.1, 0.05), 0.4, emit=(1, 0.1, 0.05), emit_strength=6)
+        mats["sig_y"] = mat("sig_y", (0.3, 0.25, 0.05), 0.4)
+        mats["sig_g"] = mat("sig_g", (0.05, 0.3, 0.1), 0.4)
+    x, y, z = loc
+    box("sigpole", (x, y, z + 2.6), (0.16, 0.16, 5.2), mats["signal_dark"], coll=coll)
+    box("sigarm", (x, y - sd * 2.4, z + 5.1), (0.12, 4.8, 0.12), mats["signal_dark"], coll=coll)
+    hy = y - sd * 4.4
+    box("sighead", (x, hy, z + 4.4), (0.45, 0.4, 1.3), mats["signal_dark"], 0.05, coll)
+    for k, mm in enumerate(("sig_r", "sig_y", "sig_g")):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.14, location=(x - 0.24, hy, z + 4.8 - 0.4 * k), segments=12, ring_count=8)
+        o = bpy.context.object; o.data.materials.append(mats[mm]); link_to(o, coll)
+
+
+def build_city(coll, seed=7, x_range=(-140, 520), near_detail=True, clear=None):
     rnd = random.Random(seed)
     mats = {
         "asphalt": mat("asphalt", (0.045, 0.047, 0.052), 0.85),
@@ -203,11 +219,13 @@ def build_city(coll, seed=7, x_range=(-140, 520), near_detail=True):
         "ground": mat("ground", (0.25, 0.27, 0.2), 0.95),
         "roof": mat("roof", (0.35, 0.36, 0.37), 0.8),
     }
-    facades = [facade_mat("fac_white", (0.82, 0.8, 0.76), (0.05, 0.16, 0.22)),
-               facade_mat("fac_sand", (0.78, 0.62, 0.42), (0.06, 0.14, 0.2)),
-               facade_mat("fac_teal", (0.18, 0.42, 0.44), (0.04, 0.1, 0.14), 3.2, 1.8),
-               facade_mat("fac_coral", (0.85, 0.45, 0.33), (0.05, 0.12, 0.18)),
-               facade_mat("fac_glass", (0.25, 0.33, 0.38), (0.03, 0.12, 0.2), 3.6, 1.5)]
+    warm = [facade_mat("fac_terracotta", (0.72, 0.36, 0.2), (0.05, 0.08, 0.1), 3.4, 2.6),
+            facade_mat("fac_ochre", (0.86, 0.62, 0.18), (0.05, 0.08, 0.1), 3.4, 2.4),
+            facade_mat("fac_salmon", (0.85, 0.5, 0.36), (0.05, 0.09, 0.12), 3.2, 2.5),
+            facade_mat("fac_cream", (0.86, 0.8, 0.66), (0.05, 0.1, 0.14), 3.3, 2.3)]
+    glass = [facade_mat("fac_glass", (0.25, 0.33, 0.38), (0.06, 0.2, 0.3), 3.6, 1.5),
+             facade_mat("fac_teal", (0.2, 0.38, 0.42), (0.05, 0.16, 0.24), 3.2, 1.6),
+             facade_mat("fac_slate", (0.3, 0.34, 0.4), (0.07, 0.18, 0.28), 3.8, 1.7)]
     x0, x1 = x_range
     xl = x1 - x0
     box("ground", ((x0 + x1) / 2, 0, -0.06), (xl + 1200, 1400, 0.1), mats["ground"], coll=coll)
@@ -233,22 +251,59 @@ def build_city(coll, seed=7, x_range=(-140, 520), near_detail=True):
     g = bpy.context.object; g.data.materials.append(mat("bronze_globe", (0.55, 0.36, 0.16), 0.35, 1.0)); bpy.ops.object.shade_smooth(); link_to(g, coll)
     bpy.ops.mesh.primitive_torus_add(major_radius=2.35, minor_radius=0.09, location=(eqx, -15.5, 4.7))
     ring = bpy.context.object; ring.data.materials.append(mats["yellow"]); link_to(ring, coll)
-    # buildings
-    for s in (-1, 1):
+    # cross streets (gaps in the blocks) with zebra crossings and traffic signals
+    cross = [x for x in (-70, 30, 118, 210, 305, 400, 495) if x0 - 20 < x < x1 + 20]
+    for cx in cross:
+        box(f"xstreet_{cx}", (cx, 0, 0.005), (16, 400, 0.04), mats["asphalt"], coll=coll)
+        for k in range(-7, 8):   # zebra across the boulevard, both sides of the junction
+            for side in (-1, 1):
+                box(f"zebra_{cx}_{k}_{side}", (cx + side * 11, k * 1.0, 0.04), (3.4, 0.5, 0.02), mats["line"], coll=coll)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                traffic_light(coll, (cx + sx * 9.5, sy * 8.6, 0.16), sy, mats)
+    def in_cross(xa, xb):
+        return any(xa < c + 9 and xb > c - 9 for c in cross)
+    # buildings: warm low-rise blocks on the boulevard, glass towers behind
+    awn_cols = [mat(f"awning{i}", c, 0.7) for i, c in enumerate(((0.1, 0.45, 0.35), (0.85, 0.75, 0.2), (0.75, 0.15, 0.12), (0.1, 0.3, 0.6)))]
+    for sd in (-1, 1):
         for row in range(3):
             x = x0 + rnd.uniform(0, 10)
             while x < x1:
-                w = rnd.uniform(14, 30); d = rnd.uniform(14, 24)
-                y = s * (16 + row * 30 + d / 2 + rnd.uniform(0, 4))
-                core = 1 - abs((x - 200) / 420)
-                h = rnd.uniform(14, 34) + max(0, core) * rnd.choice([0, 20, 50, 90]) * (1 + row * 0.6)
-                if row == 0: h = min(h, 70)
-                b = box(f"bld_{s}_{row}_{int(x)}", (x + w / 2, y, h / 2), (w, d, h), rnd.choice(facades), coll=coll)
-                box(f"roof_{s}_{row}_{int(x)}", (x + w / 2, y, h + 0.4), (w * 0.4, d * 0.4, 0.8), mats["roof"], coll=coll)
-                x += w + rnd.uniform(5, 10)
+                w = rnd.uniform(26, 48) if row == 0 else rnd.uniform(16, 30)
+                if in_cross(x, x + w):
+                    x += 6; continue
+                d = rnd.uniform(14, 22)
+                y = sd * (14 + row * 28 + d / 2 + (0 if row == 0 else rnd.uniform(0, 6)))
+                if row == 0:
+                    h = rnd.uniform(13, 26); m = rnd.choice(warm)
+                else:
+                    core = 1 - abs((x - 200) / 420)
+                    h = rnd.uniform(35, 70) + max(0, core) * rnd.choice([0, 30, 60, 90]) * (0.7 + row * 0.4); m = rnd.choice(glass)
+                box(f"bld_{sd}_{row}_{int(x)}", (x + w / 2, y, h / 2), (w, d, h), m, coll=coll)
+                box(f"roof_{sd}_{row}_{int(x)}", (x + w / 2, y, h + 0.5), (w * 0.35, d * 0.4, 1.0), mats["roof"], coll=coll)
+                if row == 0:  # shop awnings along the ground floor
+                    ax = x + 2
+                    while ax < x + w - 5 and not (clear and sd < 0 and clear[0] - 6 < ax < clear[1]):
+                        aw = rnd.uniform(4, 7)
+                        a = box(f"awn_{sd}_{int(ax)}", (ax + aw / 2, sd * (14 - 0.9), 3.6), (aw, 1.8, 0.15), rnd.choice(awn_cols), coll=coll)
+                        a.rotation_euler = (math.radians(-12 * sd), 0, 0)
+                        ax += aw + rnd.uniform(1.0, 3.0)
+                x += w + rnd.uniform(2, 5)
+    # parked cars along both kerbs (empty: no people anywhere)
+    car_cols = [mat(f"carpaint{i}", c, 0.3, 0.3) for i, c in enumerate(((0.75, 0.1, 0.08), (0.9, 0.9, 0.88), (0.08, 0.2, 0.5), (0.9, 0.6, 0.05), (0.15, 0.15, 0.16)))]
+    glassm = mat("carglass", (0.05, 0.07, 0.09), 0.1)
+    for sd in (-1, 1):
+        x = x0
+        while x < x1:
+            if not in_cross(x - 4, x + 4) and not (clear and clear[0] < x < clear[1]) and rnd.random() < 0.55:
+                cm = rnd.choice(car_cols); yy = sd * 6.6
+                box(f"car_{sd}_{int(x)}", (x, yy, 0.75), (4.2, 1.8, 0.8), cm, 0.12, coll)
+                box(f"cab_{sd}_{int(x)}", (x - 0.2, yy, 1.45), (2.3, 1.6, 0.65), glassm, 0.15, coll)
+            x += rnd.uniform(6, 9)
     # palms along median and sidewalks
     k = 0
     for x in range(int(x0), int(x1), 16):
+        if in_cross(x - 3, x + 3): continue
         palm(coll, (x + rnd.uniform(-2, 2), 0, 0.1), rnd.uniform(7, 9.5),
              (rnd.uniform(-0.06, 0.06), rnd.uniform(-0.06, 0.06)), seed=k, mats=mats); k += 1
     return mats
@@ -259,21 +314,23 @@ def shot_city_fly(T):
     n = T["shots"]["city_fly"]["render_frames"]
     sc = new_scene("city_fly", n)
     coll = bpy.data.collections.new("city_fly"); sc.collection.children.link(coll)
-    build_city(coll)
-    sky(sc, 12, 100, 0.55); sun(coll, 12, 100, 3.6)
-    cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 22; cam_d.clip_end = 3000
+    build_city(coll, x_range=(-60, 260))
+    sky(sc, 28, 135, 0.6); sun(coll, 28, 135, 3.8, (1.0, 0.92, 0.8))
+    cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 20; cam_d.clip_end = 3000
     cam = bpy.data.objects.new("cam", cam_d); coll.objects.link(cam); sc.camera = cam
     dur = n / FPS
     for f in range(1, n + 1):
         t = (f - 1) / FPS; u = t / dur
-        # glide east above the median, rising; last 0.7 s: pull up and back toward the sky (cut to globe)
-        x = -40 + 150 * u + 10 * math.sin(u * 2)
-        z = 24 + 8 * u
-        pitch = 74 - 2 * u
+        # elevated glide east along the south kerb (~10 m up), looking north-east across the junctions;
+        # last 0.9 s: crane up and tilt toward the sky (cut to the globe)
+        x = 20 + 85 * u
+        y = -11.5 + 1.5 * u
+        z = 10.5 - 1.5 * u
+        pitch = 74 + 2 * math.sin(u * 2.2)
+        yaw = -48 + 8 * u
         pu = ease((t - (dur - 0.9)) / 0.9)
-        z += 60 * pu ** 1.6; pitch += 20 * pu
-        y = -5.0 + 1.0 * math.sin(u * 3)
-        key_obj(cam, f, loc=(x, y, z), rot=(math.radians(pitch), 0, math.radians(-90 + 4 * math.sin(u * 2.5))))
+        z += 45 * pu ** 1.5; pitch += 26 * pu
+        key_obj(cam, f, loc=(x, y, z), rot=(math.radians(pitch), 0, math.radians(yaw)))
     linear_fcurves(cam)
     return sc
 
@@ -282,11 +339,11 @@ def shot_street_stop(T):
     S = T["shots"]["street_stop"]; n = S["render_frames"]; t_drop = S["t_drop"]
     sc = new_scene("street_stop", n)
     coll = bpy.data.collections.new("street_stop"); sc.collection.children.link(coll)
-    mats = build_city(coll, seed=11, x_range=(-120, 260))
+    mats = build_city(coll, seed=11, x_range=(-120, 260), clear=(42, 66))
     sky(sc, 24, 120, 0.6); sun(coll, 24, 120, 3.8)
     cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 16; cam_d.clip_end = 3000
     cam = bpy.data.objects.new("cam", cam_d); coll.objects.link(cam); sc.camera = cam
-    X0 = 40.0
+    X0 = 54.0
     rnd = random.Random(3)
     # loose objects on the near sidewalk / street (no people)
     wood = mat("crate", (0.55, 0.38, 0.2), 0.8); card = mat("cardboard", (0.62, 0.45, 0.27), 0.9)
@@ -295,20 +352,20 @@ def shot_street_stop(T):
     loose = []
     def add_loose(o, weight):
         loose.append((o, Vector(o.location), Euler(o.rotation_euler), weight))
-    add_loose(box("crate1", (X0 - 2.6, -8.9, 0.45), (0.7, 0.7, 0.7), wood, 0.03, coll), 1.0)
-    add_loose(box("crate2", (X0 - 2.5, -8.9, 1.15), (0.55, 0.55, 0.55), card, 0.02, coll), 1.3)
+    add_loose(box("crate1", (X0 - 2.2, -8.9, 0.45), (0.7, 0.7, 0.7), wood, 0.03, coll), 1.0)
+    add_loose(box("crate2", (X0 - 2.1, -8.9, 1.15), (0.55, 0.55, 0.55), card, 0.02, coll), 1.3)
     add_loose(box("box3", (X0 + 1.6, -9.6, 0.36), (0.5, 0.45, 0.4), card, 0.02, coll), 1.4)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.33, location=(X0 - 0.6, -7.4, 0.33)); b = bpy.context.object
     b.data.materials.append(red); bpy.ops.object.shade_smooth(); link_to(b, coll); add_loose(b, 1.9)
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=0.95, location=(X0 + 3.4, -10.2, 0.64)); bn = bpy.context.object
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=0.95, location=(X0 + 2.6, -9.6, 0.64)); bn = bpy.context.object
     bn.data.materials.append(green); link_to(bn, coll); add_loose(bn, 0.8)
     # café table + chairs
-    tbl = bpy.data.objects.new("table", None); coll.objects.link(tbl); tbl.location = (X0 + 0.4, -11.6, 0.16)
+    tbl = bpy.data.objects.new("table", None); coll.objects.link(tbl); tbl.location = (X0 + 0.4, -10.4, 0.16)
     for p in [box("top", (0, 0, 0.74), (0.9, 0.9, 0.04), metal, 0.01, coll), box("leg", (0, 0, 0.37), (0.06, 0.06, 0.74), metal, 0, coll)]:
         p.parent = tbl
     add_loose(tbl, 0.7)
     for i, dx in enumerate((-0.8, 0.8)):
-        ch = bpy.data.objects.new(f"chair{i}", None); coll.objects.link(ch); ch.location = (X0 + 0.4 + dx, -11.6, 0.16)
+        ch = bpy.data.objects.new(f"chair{i}", None); coll.objects.link(ch); ch.location = (X0 + 0.4 + dx, -10.4, 0.16)
         for p in [box("seat", (0, 0, 0.45), (0.45, 0.45, 0.04), metal, 0.01, coll),
                   box("back", (0, 0.2, 0.7), (0.45, 0.04, 0.5), metal, 0.01, coll),
                   box("leg", (0, 0, 0.22), (0.05, 0.05, 0.45), metal, 0, coll)]:
@@ -318,7 +375,7 @@ def shot_street_stop(T):
     leafm = mat("leaf", (0.5, 0.42, 0.12), 0.8)
     leaves = []
     for i in range(60):
-        p = (X0 + rnd.uniform(-9, 9), rnd.uniform(-10, 6), 0.18 + rnd.uniform(0, 0.02))
+        p = (X0 + rnd.uniform(-7, 7), rnd.uniform(-11, 6), 0.18 + rnd.uniform(0, 0.02))
         l = box(f"leaf{i}", p, (0.16, 0.09, 0.005), leafm, 0, coll); l.rotation_euler = (0, 0, rnd.uniform(0, 6))
         leaves.append((l, Vector(p), rnd.uniform(0.6, 1.6), rnd.uniform(0, 6)))
     # flag on the north sidewalk (air keeps moving east -> flag streams east)
@@ -344,7 +401,7 @@ def shot_street_stop(T):
             shake = amp
         cx = X0 + 0.0 + shake * math.sin(t * 61) + 0.03 * math.sin(t * 0.9)
         cz = 1.45 + shake * math.sin(t * 47 + 1) + 0.015 * math.sin(t * 1.3)
-        key_obj(cam, f, loc=(cx, -16.5, cz), rot=(math.radians(91 + 0.4 * math.sin(t * 0.7)), shake * 3 * math.sin(t * 53), 0))
+        key_obj(cam, f, loc=(cx, -13.3, cz), rot=(math.radians(89.5 + 0.4 * math.sin(t * 0.7)), shake * 3 * math.sin(t * 53), 0))
         for o, p0, r0, wgt in loose:
             dx = 0.8 * g * wgt
             o.location = (p0.x + dx, p0.y, p0.z + (0.15 * abs(math.sin(dx * 1.3)) * min(1, dx / 2) if o.name.startswith("Sphere") else 0))

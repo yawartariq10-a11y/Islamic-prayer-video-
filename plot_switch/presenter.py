@@ -51,7 +51,23 @@ def build(ref_png, out_dir):
     hole = cv2.dilate(hand, np.ones((7, 7), np.uint8))
     base_rgb = cv2.inpaint(np.ascontiguousarray(im[..., :3][..., ::-1]), hole * 255, 9, cv2.INPAINT_TELEA)[..., ::-1]
     base = im.copy(); base[..., :3] = np.where(hole[..., None] > 0, base_rgb, im[..., :3])
-    # the turtleneck behind the hand is near-black fabric: pull inpainted dark pixels to its tone
+    # the turtleneck behind the hand is near-black fabric: fill each row of the hole (inside the
+    # turtleneck's column) with that row's own visible fabric shade, then soften vertically
+    X0n, X1n = 452, 640
+    fill = base[..., :3].astype(np.float32).copy()
+    last = im[640, 520, :3].astype(np.float32)
+    rowcol = np.zeros((im.shape[0], 3), np.float32)
+    for y in range(im.shape[0]):
+        seg = im[y, X0n:X1n, :3].astype(np.float32); hm = hole[y, X0n:X1n] > 0
+        vis = seg[~hm]; vis = vis[vis.sum(1) < 240]          # visible dark fabric only
+        if len(vis) > 4: last = np.median(vis, 0)
+        rowcol[y] = last
+    rowcol = cv2.GaussianBlur(rowcol[:, None, :], (1, 0), sigmaX=0.1, sigmaY=6)[:, 0, :] if False else np.stack([np.convolve(np.pad(rowcol[:, k], 12, mode="edge"), np.ones(25) / 25, "valid") for k in range(3)], 1)
+    rng = np.random.default_rng(0)
+    neck = np.zeros(hole.shape, bool); neck[:, X0n:X1n] = hole[:, X0n:X1n] > 0
+    tex = rowcol[:, None, :] + rng.normal(0, 2.5, im.shape[:2] + (1,))
+    fill = np.where(neck[..., None], tex, fill)
+    base[..., :3] = np.clip(fill, 0, 255).astype(np.uint8)
     Image.fromarray(base).save(os.path.join(out_dir, "base_no_hand.png"))
     Image.fromarray(hand_rgba).save(os.path.join(out_dir, "hand.png"))
 
@@ -218,8 +234,8 @@ class Rig:
         self._brows(img, st.get("brow", 0))
         self._blink(img, st.get("blink", 0))
         # pointing hand: rotate about the wrist, upward (negative angle = counter-clockwise on screen)
-        ang = st.get("point", 0) * 14.0
-        jab = st.get("point", 0) * 10.0
+        ang = st.get("point", 0) * 22.0
+        jab = st.get("point", 0) * 14.0
         px, py = self.rig["hand"]["pivot"]
         M = cv2.getRotationMatrix2D((px, py), ang, 1.0)
         M[0, 2] += jab * math.cos(math.radians(-ang)); M[1, 2] += jab * math.sin(math.radians(-ang))
@@ -239,7 +255,7 @@ class Rig:
 
     def fingertip(self, st):
         """Reference-pixel position of the index fingertip for a given state."""
-        ang = st.get("point", 0) * 14.0; jab = st.get("point", 0) * 10.0
+        ang = st.get("point", 0) * 22.0; jab = st.get("point", 0) * 14.0
         px, py = self.rig["hand"]["pivot"]; tx, ty = 642, 694
         a = math.radians(-ang)
         x = px + (tx - px) * math.cos(a) - (ty - py) * math.sin(a) + jab * math.cos(a)
