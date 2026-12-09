@@ -78,7 +78,7 @@ def parse_srt(p):
         out.append((tt(a), tt(b), " ".join(ls[2:])))
     return out
 c_orig = parse_srt(os.path.join(ep_dir, "captions.srt")); c_new = parse_srt(os.path.join(ep_dir, QZ["captions"]))
-keep = [c for c in c_orig if c[0] < T0 - 1e-6]
+keep = [(c[0], round(min(c[1], T0), 3), c[2]) for c in c_orig if c[0] < T0 - 1e-6]  # last cue now ends where the quiz starts
 check("Explainer captions unchanged", c_new[:len(keep)] == keep, f"{len(keep)} explainer cues carried over; vote cues dropped: {len(c_orig) - len(keep)}")
 
 # 3. reveal timing from the encoded frames ----------------------------------------------------
@@ -86,7 +86,7 @@ want = set()
 for i in range(NQ):
     s = F0 + i * int((QS + RS) * FPS)
     want |= {s, s + 1, s + 75, s + 149, s + 150, s + 151, s + 179}
-want |= set(range(F0 + NQ * int((QS + RS) * FPS), N, 15))
+want |= set(range(F0 + NQ * int((QS + RS) * FPS), N, 15)) | {N - 1}
 grab = {}
 timer_vis = np.zeros(N, bool)
 for f, img in enumerate(frames(mp4, N)):
@@ -112,12 +112,18 @@ for i, q in enumerate(QZ["questions"]):
           f"{q['correct']} green from {r / FPS:.3f} s through {(s + 179) / FPS:.3f} s, other answer stays neutral")
 end0 = F0 + NQ * int((QS + RS) * FPS)
 bub = [grab[f][490:530, 250:320].reshape(-1, 3).mean(0) for f in range(end0, N, 15)]
-check(f"End card held {ES:.0f} s, no timer", all(px.min() > 200 for px in bub) and timer_vis[end0:].sum() == 0,
-      f"score bubble on screen {end0 / FPS:.2f}-{N / FPS:.2f} s")
+# the end card's white bubble covers the timer's centre, so look at the timer ring's lower-right arc, which lies
+# outside the bubble: it has bright pixels whenever the countdown is on screen, none on the end card
+ring = lambda img: int((img[740:800, 540:640].max(2) > 150).sum())
+ring_end = max(ring(grab[f]) for f in range(end0, N, 15))
+ring_q = min(ring(grab[F0 + i * int((QS + RS) * FPS) + 75]) for i in range(NQ))
+check(f"End card held {ES:.0f} s, no timer", all(px.min() > 200 for px in bub) and ring_end == 0 and ring_q > 0,
+      f"score bubble on screen {end0 / FPS:.2f}-{N / FPS:.2f} s; timer ring pixels {ring_end} on the end card (vs >= {ring_q} mid-question)")
 
 # 4. captions vs new speech -------------------------------------------------------------------
 import whisper
-seg = aq[int(T0 * 48000):]
+_r = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(T0), "-i", mp4, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True)
+seg = np.frombuffer(_r.stdout, np.float32)  # whisper expects 16 kHz
 m = whisper.load_model("small.en")
 res = m.transcribe(seg.astype(np.float32), word_timestamps=True, language="en", fp16=False)
 heard = [(w["word"].strip(), w["start"] + T0) for s in res["segments"] for w in s["words"]]
