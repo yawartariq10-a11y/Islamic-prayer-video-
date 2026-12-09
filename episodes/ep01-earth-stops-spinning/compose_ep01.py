@@ -45,7 +45,7 @@ def plate(shot, lf):
     p = os.path.join(B, "shots", shot, f"{min(lf, n - 1) + 1:04d}.png")
     if not os.path.exists(p):
         c = gfx.canvas((0.15, 0.17, 0.2)); gfx.text(c, f"[{shot} {lf}]", 540, 900, 40, anchor="mm"); return c
-    im = cv2.imread(p, cv2.IMREAD_UNCHANGED)[..., ::-1]
+    im = cv2.imread(p, cv2.IMREAD_COLOR)[..., ::-1]  # plates are opaque; drop any alpha (BGRA[::-1] would give ARGB)
     im = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
     blur = cv2.GaussianBlur(im, (0, 0), 1.2)
     im = cv2.addWeighted(im, 1.35, blur, -0.35, 0)
