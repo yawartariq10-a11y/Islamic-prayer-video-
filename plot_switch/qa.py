@@ -14,6 +14,7 @@ ep_dir = sys.argv[1]
 B = os.path.join(ep_dir, "build")
 ep = json.load(open(os.path.join(ep_dir, "episode.json")))
 tl = json.load(open(os.path.join(B, "timeline.json")))
+DUR = float(ep["format"]["duration_s"]); NF = int(round(DUR * 30))   # explainer length (a quiz ending is checked by qa_quiz.py)
 mp4 = os.path.join(ep_dir, ep["slug"] + ".mp4")
 rows, fails = [], []
 
@@ -32,8 +33,8 @@ pr = json.loads(sh(f'ffprobe -v error -count_frames -show_entries stream=codec_t
 v = [s for s in pr["streams"] if s["codec_type"] == "video"][0]
 a = [s for s in pr["streams"] if s["codec_type"] == "audio"]
 dur = float(pr["format"]["duration"])
-check("Duration", abs(dur - 60.0) < 0.05, f"{dur:.3f} s")
-check("Frame count", int(v["nb_read_frames"]) == 1800, f"{v['nb_read_frames']} frames")
+check("Duration", abs(dur - DUR) < 0.05, f"{dur:.3f} s")
+check("Frame count", int(v["nb_read_frames"]) == NF, f"{v['nb_read_frames']} frames")
 check("Dimensions", (v["width"], v["height"]) == (1080, 1920), f"{v['width']}x{v['height']}")
 check("Frame rate", v["r_frame_rate"] == "30/1", v["r_frame_rate"])
 check("Audio stream", bool(a), f"{a[0]['codec_name']} {a[0]['sample_rate']} Hz {a[0]['channels']} ch" if a else "missing")
@@ -54,7 +55,7 @@ hw = [homophones.get(norm(w["word"]), norm(w["word"])) for w in heard]
 ratio = difflib.SequenceMatcher(a=hw, b=[norm(w) for w in script], autojunk=False).ratio()
 check("Narration matches script (fresh transcription of the MP4)", ratio >= 0.95, f"match ratio {ratio:.3f}")
 last_end = heard[-1]["end"] if heard else 0
-check("Last line not rushed / not cut", last_end <= 59.85, f"speech ends at {last_end:.2f} s")
+check("Last line not rushed / not cut", last_end <= DUR - 0.15, f"speech ends at {last_end:.2f} s")
 with open(os.path.join(ep_dir, "build", "qa_transcript.txt"), "w") as f:
     f.write(r["text"].strip())
 
@@ -90,7 +91,7 @@ check("Caption timing vs the MP4's own audio", np.median(offs) < 0.08 and np.per
 
 # 4. frames: label, vote card, safe zones ---------------------------------------------
 F = lambda i: Image.open(os.path.join(B, "frames", f"{i:04d}.png")).convert("RGB")
-lab_ok = 0; samples = list(range(1, 1801, 30))
+lab_ok = 0; samples = list(range(1, NF + 1, 30))
 for i in samples:
     reg = np.asarray(F(i).crop((56, 204, 300, 238))).astype(int)
     lab_ok += ((reg.min(2) > 200).sum() > 150)
@@ -98,15 +99,16 @@ if ep.get("label"):
     check(f"{ep['label']!r} label on screen", lab_ok == len(samples), f"{lab_ok}/{len(samples)} sampled frames")
 else:
     check("Corner label off (episode.json label: null)", lab_ok == 0, f"label found on {lab_ok}/{len(samples)} sampled frames")
-vs = tl["shots"]["vote_card"]["f0"]
-def card_border(img, y, col):
-    px = np.asarray(img.crop((924, y, 932, y + 200))).astype(int).reshape(-1, 3)  # right border (icons overlap the left)
-    return (np.abs(px - np.array(col)).sum(1) < 120).mean() > 0.3
-vf = [vs + 1, vs + 75, 1800]
-okA = all(card_border(F(i), 500, (255, 158, 38)) for i in vf); okB = all(card_border(F(i), 806, (64, 178, 255)) for i in vf)
-check("Vote card: both choices visible for the whole final 5 s", okA and okB and abs(vs / 30 - 55.0) < 1e-6,
-      f"cards from {vs/30:.2f} s to 60.00 s; A = {ep['vote']['choices']['A']!r}, B = {ep['vote']['choices']['B']!r}")
-check("Vote results not invented", ep["vote"].get("results") is None, "results: null (awaiting real counts)")
+if "vote_card" in tl["shots"]:   # episodes with a quiz ending have no vote card
+    vs = tl["shots"]["vote_card"]["f0"]
+    def card_border(img, y, col):
+        px = np.asarray(img.crop((924, y, 932, y + 200))).astype(int).reshape(-1, 3)  # right border (icons overlap the left)
+        return (np.abs(px - np.array(col)).sum(1) < 120).mean() > 0.3
+    vf = [vs + 1, vs + 75, NF]
+    okA = all(card_border(F(i), 500, (255, 158, 38)) for i in vf); okB = all(card_border(F(i), 806, (64, 178, 255)) for i in vf)
+    check("Vote card: both choices visible for the whole final 5 s", okA and okB and abs(vs / 30 - 55.0) < 1e-6,
+          f"cards from {vs/30:.2f} s to {DUR:.2f} s; A = {ep['vote']['choices']['A']!r}, B = {ep['vote']['choices']['B']!r}")
+    check("Vote results not invented", ep["vote"].get("results") is None, "results: null (awaiting real counts)")
 
 # 5. face consistency + sheets -------------------------------------------------------
 ref = Image.open(os.path.join(ep_dir, "presenter", "dr_glitch_reference.png")).convert("RGBA")
@@ -122,7 +124,7 @@ _rc = json.load(open(os.path.join(ep_dir, "presenter", "rig_config.json"))) if o
 REG = tuple(_rc.get("face_region", (395, 190, 660, 360)))   # brows/eyes/nose/cheeks (excludes mouth); reference px
 TILE = _rc.get("face_tile", (330, 150, 730, 560))
 _trk = json.load(open(os.path.join(B, "presenter_track.json")))["frames"]
-for i in range(15, 1800, 60):
+for i in range(15, NF, 60):
     # compare neutral poses only: blinks, the lean/point and brow reactions are meant to differ
     while i < 1799 and (_trk[i]["blink"] > 0.1 or _trk[i]["point"] > 0.15 or _trk[i].get("brow", 0) > 0.15):
         i += 3
@@ -145,7 +147,7 @@ check("Host face matches the reference (brows/eyes/nose, mouth excluded)", max(s
 track = json.load(open(os.path.join(B, "presenter_track.json")))["frames"]
 op = np.array([f["open"] for f in track]); bl = np.array([f["blink"] for f in track]); pt = np.array([f["point"] for f in track])
 nar = json.load(open(os.path.join(B, "narration_timing.json")))
-speaking = np.zeros(1800, bool)
+speaking = np.zeros(NF, bool)
 for sgm in nar["segments"]:
     for s_ in sgm["sentences"]: speaking[int(s_["start"] * 30):int(s_["end"] * 30)] = True
 check("Lip-sync: mouth moves with speech, closes in silence",
@@ -157,7 +159,7 @@ sheet = Image.new("RGB", (180 * 10, 184 * ((len(tiles) + 9) // 10)), (20, 20, 20
 for k, tile in enumerate(tiles): sheet.paste(tile, ((k % 10) * 180, (k // 10) * 184))
 sheet.save(os.path.join(ep_dir, "qa_face_sheet.png"))
 cs = Image.new("RGB", (216 * 10, 384 * 3), (0, 0, 0)); d = ImageDraw.Draw(cs)
-for k, i in enumerate(np.linspace(1, 1800, 30).astype(int)):
+for k, i in enumerate(np.linspace(1, NF, 30).astype(int)):
     cs.paste(F(i).resize((216, 384)), ((k % 10) * 216, (k // 10) * 384)); d.text(((k % 10) * 216 + 6, (k // 10) * 384 + 6), f"{(i-1)/30:.1f}s", fill=(255, 255, 0))
 cs.save(os.path.join(ep_dir, "qa_contact_sheet.png"))
 

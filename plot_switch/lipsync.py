@@ -18,8 +18,13 @@ ep_dir = sys.argv[1]
 B = os.path.join(ep_dir, "build")
 ep = json.load(open(os.path.join(ep_dir, "episode.json")))
 tl = json.load(open(os.path.join(B, "timeline.json")))
-words = json.load(open(os.path.join(B, "words.json")))["words"]
-FPS, N = tl["fps"], tl["frames"]
+# overrides let a longer cut (e.g. explainer + quiz) reuse this engine on its own narration and words
+NARR = os.environ.get("LIPSYNC_NARRATION", os.path.join(B, "narration.wav"))
+words = json.load(open(os.environ.get("LIPSYNC_WORDS", os.path.join(B, "words.json"))))["words"]
+OUT = os.environ.get("LIPSYNC_OUT", os.path.join(B, "presenter_track.json"))
+EXTRA = json.load(open(os.environ["LIPSYNC_EXTRA"])) if os.environ.get("LIPSYNC_EXTRA") else {}
+FPS = tl["fps"]
+N = int(os.environ.get("LIPSYNC_FRAMES", tl["frames"]))
 
 try:
     from kokoro_onnx.tokenizer import Tokenizer
@@ -41,7 +46,7 @@ for c in "θð": V[c] = (0.25, 1.0)
 for c in "szʃʒʧʤtdnlkɡŋhjɾʔ": V[c] = (0.28, 0.95)
 
 # loudness envelope of the narration (per frame)
-audio, sr = sf.read(os.path.join(B, "narration.wav"))
+audio, sr = sf.read(NARR)
 if audio.ndim > 1: audio = audio.mean(1)
 hop = sr // FPS
 audio = np.pad(audio, (0, max(0, N * hop - len(audio))))
@@ -140,6 +145,11 @@ for c in P.get("reactions", []):
             tilt[i] += -1.6 * math.exp(-tt * 2.5) * math.sin(min(tt * 8, math.pi / 2))
 for c in P.get("brows", []):
     brow = np.maximum(brow, 0.6 * envelope(shot_t(c["shot"], c["event"]) + c.get("offset", 0), 0.15, c.get("hold", 0.6), 0.4))
+# absolute-time cues from LIPSYNC_EXTRA (used by appended sections such as the quiz)
+for t0 in EXTRA.get("brows", []):
+    brow = np.maximum(brow, 0.7 * envelope(t0, 0.12, 0.5, 0.4))
+for t0 in EXTRA.get("points", []):
+    point = np.maximum(point, envelope(t0, 0.3, 1.0, 0.45))
 
 breath = np.sin(2 * math.pi * fr_t / 3.6)
 bob = 2.0 * np.sin(2 * math.pi * fr_t / 3.6 + 0.6) + 1.5 * np.clip(env, 0, 1) * np.sin(2 * math.pi * fr_t * 1.7)
@@ -148,6 +158,6 @@ frames = [{"open": round(float(open_f[i]), 3), "width": round(float(width_f[i]),
            "point": round(float(point[i]), 3), "brow": round(float(brow[i]), 3), "lurch_x": round(float(lurch[i]), 2),
            "tilt": round(float(tilt[i]), 3), "breath": round(float(breath[i]), 3), "bob": round(float(bob[i]), 2)}
           for i in range(N)]
-json.dump({"fps": FPS, "frames": frames}, open(os.path.join(B, "presenter_track.json"), "w"))
+json.dump({"fps": FPS, "frames": frames}, open(OUT, "w"))
 talk = (open_f > 0.08).mean()
 print(f"presenter track: {N} frames, mouth open {talk:.0%} of the time, {len(blink_times)} blinks, max point {point.max():.2f}")

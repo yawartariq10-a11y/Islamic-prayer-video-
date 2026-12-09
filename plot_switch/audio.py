@@ -14,7 +14,12 @@ ep_dir = sys.argv[1]
 B = os.path.join(ep_dir, "build")
 ep = json.load(open(os.path.join(ep_dir, "episode.json")))
 tl = json.load(open(os.path.join(B, "timeline.json")))
-DUR = ep["format"]["duration_s"]
+# overrides let a longer cut (explainer + quiz) reuse the same music/SFX engine
+DUR = float(os.environ.get("AUDIO_DUR", ep["format"]["duration_s"]))
+NARR = os.environ.get("AUDIO_NARRATION", os.path.join(B, "narration.wav"))
+OUTP = os.environ.get("AUDIO_OUT", os.path.join(B, "mix.wav"))
+SFX_BEFORE = float(os.environ.get("AUDIO_SFX_BEFORE", 1e9))     # drop the episode's own cues at/after this time
+EXTRA_SFX = json.load(open(os.environ["AUDIO_EXTRA_SFX"])) if os.environ.get("AUDIO_EXTRA_SFX") else []
 n = int(DUR * SR)
 rng = np.random.default_rng(7)
 
@@ -111,7 +116,16 @@ def pop(gain=0.18):
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 35) * gain
 
 
-SFX = {"whoosh": whoosh, "power_down": power_down, "thud": thud, "gust": gust, "ambience": ambience,
+def chime(gain=0.22):
+    """Bright two-note 'correct' chime."""
+    L = int(0.7 * SR); t = np.arange(L) / SR; y = np.zeros(L)
+    for k, (f, t0) in enumerate(((1046.5, 0.0), (1568.0, 0.09))):
+        a = int(t0 * SR); tt = t[: L - a]
+        y[a:] += (np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt * 6) * (1 - np.exp(-tt * 400))
+    return y * gain * 0.5
+
+
+SFX = {"chime": chime, "whoosh": whoosh, "power_down": power_down, "thud": thud, "gust": gust, "ambience": ambience,
        "squeak": squeak, "roll": roll, "tok": tok, "pop": pop}
 
 
@@ -157,12 +171,12 @@ def music(cfg):
 cfg = ep.get("audio", {})
 mus = music(cfg.get("music", {}))
 fx = np.zeros(n)
-for c in cfg.get("sfx", []):
+for c in [c for c in cfg.get("sfx", []) if t_of(c) < SFX_BEFORE] + EXTRA_SFX:
     y = SFX[c["type"]](**c.get("args", {}))
     a = int(t_of(c) * SR)
     e = min(n, a + len(y))
     if e > a: fx[a:e] += y[:e - a]
-voice, vsr = sf.read(os.path.join(B, "narration.wav"))
+voice, vsr = sf.read(NARR)
 if voice.ndim > 1: voice = voice.mean(1)
 assert vsr == SR
 v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
@@ -174,8 +188,9 @@ mix_mono = v + mus * duck * 0.55 + fx
 L = v + (mus * duck * 0.55) * 0.95 + fx * 0.9
 R = v + np.roll(mus * duck * 0.55, 240) * 0.95 + np.roll(fx, 120) * 0.9
 st = np.stack([L, R], 1)
-sf.write(os.path.join(B, "mix_raw.wav"), st, SR, subtype="FLOAT")
-out = os.path.join(B, "mix.wav")
-os.system(f'ffmpeg -y -loglevel error -i "{B}/mix_raw.wav" -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" -ar 48000 -t {DUR} "{out}"')
-os.system(f'ffmpeg -y -loglevel error -i "{out}" -af apad=whole_dur={DUR} -t {DUR} -ar 48000 "{B}/mix_padded.wav" && mv "{B}/mix_padded.wav" "{out}"')
+RAW = os.path.join(os.path.dirname(OUTP), os.path.basename(OUTP).replace(".wav", "_raw.wav"))
+sf.write(RAW, st, SR, subtype="FLOAT")
+out = OUTP
+os.system(f'ffmpeg -y -loglevel error -i "{RAW}" -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" -ar 48000 -t {DUR} "{out}"')
+os.system(f'ffmpeg -y -loglevel error -i "{out}" -af apad=whole_dur={DUR} -t {DUR} -ar 48000 "{out}.pad.wav" && mv "{out}.pad.wav" "{out}"')
 print("wrote", out)

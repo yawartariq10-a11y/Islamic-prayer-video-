@@ -438,5 +438,50 @@
    1179
   ],
   "note": "scale, x, y of the presenter PNG's top-left on the 1080x1920 frame"
+ },
+ "quiz": {
+  "note": "Quiz ending appended after the explainer. The explainer is reused frame-for-frame up to 'start' (where the vote card began); the vote card and its line are dropped.",
+  "start": 55.0,
+  "question_s": 5.0,
+  "reveal_s": 1.0,
+  "end_s": 5.0,
+  "voice_offset_s": 0.25,
+  "timer_gif": "assets/quiz/countdown_5s.gif",
+  "output": "ep01-earth-stops-spinning-quiz.mp4",
+  "captions": "captions_quiz.srt",
+  "questions": [
+   {
+    "q": "Where does Earth’s surface move faster as it spins?",
+    "A": "At the equator",
+    "B": "Near the poles",
+    "correct": "A"
+   },
+   {
+    "q": "If the solid Earth suddenly stops, what does the air do at first?",
+    "A": "Stops too",
+    "B": "Keeps moving east",
+    "correct": "B"
+   },
+   {
+    "q": "What explains why moving objects keep moving?",
+    "A": "Inertia",
+    "B": "Magnetism",
+    "correct": "A"
+   },
+   {
+    "q": "Would gravity switch off if Earth stopped spinning?",
+    "A": "Yes",
+    "B": "No",
+    "correct": "B"
+   },
+   {
+    "q": "When a car brakes suddenly, which way do you lurch?",
+    "A": "Backward",
+    "B": "Forward",
+    "correct": "B"
+   }
+  ],
+  "end_text": "Comment how many you got out of 5!",
+  "end_say": "Comment how many you got out of five!"
  }
 }

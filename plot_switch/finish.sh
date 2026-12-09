@@ -6,13 +6,15 @@ EP=${1:?episode dir}
 cd "$(dirname "$0")/.."
 SLUG=$(python3 -c "import json;print(json.load(open('$EP/episode.json'))['slug'])")
 B=$EP/build
+DUR=$(python3 -c "import json;print(json.load(open('$EP/episode.json'))['format']['duration_s'])")
+NF=$(python3 -c "print(round($DUR*30))")
 N=$(ls $B/frames/*.png | wc -l)
-[ "$N" -eq 1800 ] || { echo "expected 1800 frames, have $N"; exit 1; }
+[ "$N" -eq "$NF" ] || { echo "expected $NF frames, have $N"; exit 1; }
 COMP=$(ls $EP/compose_*.py | head -1)
-# 1. MP4: frames + mix, exact 1800 frames / 60.000 s
+# 1. MP4: frames + mix, exact frame count / duration from episode.json
 ffmpeg -y -hide_banner -loglevel warning -framerate 30 -start_number 1 -i "$B/frames/%04d.png" -i "$B/mix.wav" \
-  -map 0:v -map 1:a -frames:v 1800 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high -level 4.2 \
-  -r 30 -g 60 -c:a aac -b:a 192k -ar 48000 -t 60 -movflags +faststart "$EP/$SLUG.mp4"
+  -map 0:v -map 1:a -frames:v $NF -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high -level 4.2 \
+  -r 30 -g 60 -c:a aac -b:a 192k -ar 48000 -t $DUR -movflags +faststart "$EP/$SLUG.mp4"
 # 2. captions + cover
 .venv/bin/python "$COMP" --srt
 .venv/bin/python "$COMP" --cover
