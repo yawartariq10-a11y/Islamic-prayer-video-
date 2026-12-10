@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="My Life">
 <meta name="theme-color" content="#0a0606">
 <title>My Life</title>
-<meta name="claude:search" content="A personal life dashboard app for tracking work shifts and earnings, a cash savings vault, weekly income and spending, tasks, a timetable and a month calendar. You log shifts, count notes in the safe, add spending, tick off tasks and plan your week. Dark black design with crimson red and gold, bottom tab bar like a phone app. Similar to a budget planner, shift tracker or personal organiser.">
+<meta name="claude:search" content="A personal life dashboard app for tracking work shifts and earnings, a cash savings vault with a savings goal, weekly income and spending, tasks, a timetable and a month calendar. You log shifts, count notes in the safe, add spending, tick off tasks and plan your week. Dark black design with crimson red and gold, bottom tab bar like a phone app. Similar to a budget planner, shift tracker or personal organiser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -226,6 +226,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:32px
 <section class="view" id="v-savings">
   <div class="hero"><div><h1>Savings</h1><p>Count the cash you keep in your safe.</p></div></div>
   <div class="vault"><svg id="vaultSvg" viewBox="0 0 360 250" role="img" aria-label="Open safe with your notes inside"></svg><div class="plate"><b id="vTotal">£0.00</b><span class="mute small">In the safe</span></div></div>
+  <div class="card" id="goalCard">
+    <div class="row sp"><div><div class="mute small">Savings goal</div><h2 id="gName">Set a goal</h2></div><span class="chip book" id="gPct">0%</span></div>
+    <div class="meter" style="height:14px"><i id="gMeter"></i></div>
+    <div class="row sp small"><span class="mute" id="gHave"></span><b class="gold nw" id="gLeft"></b></div>
+    <div class="grid2" style="margin-top:14px"><label>Saving for<input id="g-name" placeholder="e.g. New car"></label><label>Goal (£)<input id="g-amt" type="number" min="0" step="1" inputmode="decimal" placeholder="1000"></label></div>
+  </div>
   <div class="den" id="den"></div>
   <div class="card row sp"><div class="row"><span class="note" style="width:46px;height:46px;border-radius:50%;transform:none;background:radial-gradient(circle at 35% 30%,#ffe7a0,var(--gold) 50%,var(--gold2));color:#3a1a05">£</span><b>Coins (£)</b></div><input id="coins" type="number" step="0.01" min="0" inputmode="decimal" style="width:140px;text-align:center;font-weight:700;font-size:20px"></div>
   <div class="card" id="vBreak"></div>
@@ -239,6 +245,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:32px
   <div class="grid2"><div class="card"><div class="mute small">Income</div><div class="mid" id="inc"></div><div class="mute small" style="margin-top:6px">Completed shifts and other income. Monthly-paid work left out.</div></div><div class="card"><div class="mute small">Spending</div><div class="mid" id="out" style="color:#ff8a98"></div><div class="mute small" style="margin-top:6px" id="topCat"></div></div></div>
   <div class="line" style="border-color:var(--line2)"><span>Cash in the safe</span><span class="gold nw" id="mVault"></span></div>
   <label class="line" style="font-size:16px"><span>Lloyds bank balance</span><input id="bank" type="number" step="0.01" inputmode="decimal"></label>
+  <div class="line" id="mGoalLine"><span id="mGoalName">Savings goal</span><span class="gold nw" id="mGoal2"></span></div>
   <div class="line"><span>Total you have</span><span class="gold nw" id="worth"></span></div>
   <div class="card"><h2>Transactions this week</h2><div class="list" id="txList" style="margin-top:14px"></div></div>
   <div class="card">
@@ -449,6 +456,14 @@ function renderSavings(){
   <rect x="58" y="214" width="16" height="14" rx="3" fill="#e8bd55" opacity=".7"/><rect x="256" y="214" width="16" height="14" rx="3" fill="#e8bd55" opacity=".7"/>`;
   $('#den').innerHTML=DEN.map(([k,v,c,ink])=>`<div class="card"><span class="note" style="background:${c};color:${ink}">£${v}</span><b>£${v} notes</b><div class="step"><button data-st="${k}" data-d="-1" aria-label="One less">−</button><input type="number" min="0" inputmode="numeric" id="d-${k}" data-den="${k}" value="${+V[k]||0}"><button data-st="${k}" data-d="1" aria-label="One more">+</button></div><span class="mute small">${gbp((+V[k]||0)*v)}</span></div>`).join('');
   if(document.activeElement!==$('#coins'))$('#coins').value=(+V.coins||0).toFixed(2);
+  const G=+V.goal||0,have=vTotal(),pc=G?Math.min(100,have/G*100):0;
+  $('#gName').textContent=G?(V.goalName||'My goal'):'Set a goal';
+  $('#gPct').textContent=G?Math.floor(pc)+'%':'No goal';
+  $('#gMeter').style.width=pc+'%';
+  $('#gHave').textContent=G?gbp(have)+' of '+gbp(G):'Type a name and amount below to start.';
+  $('#gLeft').textContent=G?(have>=G?'Goal reached!':gbp(G-have)+' to go'):'';
+  if(document.activeElement!==$('#g-name'))$('#g-name').value=V.goalName||'';
+  if(document.activeElement!==$('#g-amt'))$('#g-amt').value=G||'';
   const notes=DEN.reduce((t,[k])=>t+(+V[k]||0),0);
   $('#vBreak').innerHTML=`<h3>Breakdown</h3><div class="list" style="margin-top:10px">${DEN.map(([k,v])=>`<div class="row sp"><span class="mute">£${v} × ${+V[k]||0}</span><b class="nw">${gbp((+V[k]||0)*v)}</b></div>`).join('')}<div class="row sp"><span class="mute">Coins</span><b class="nw">${gbp(V.coins)}</b></div><div class="row sp" style="border-top:1px solid var(--line);padding-top:8px"><b>${notes} notes + coins</b><b class="gold nw">${gbp(vTotal())}</b></div></div>`;
 }
@@ -469,6 +484,7 @@ function renderMoney(){
   $('#topCat').textContent=top?'Most on '+top[0]+': '+gbp(top[1]):'Nothing spent yet';
   $('#mVault').textContent=gbp(vTotal());
   if(document.activeElement!==$('#bank'))$('#bank').value=(+S.settings.bank||0).toFixed(2);
+  {const G=+S.vault.goal||0;$('#mGoalLine').style.display=G?'':'none';if(G){$('#mGoalName').textContent='Goal: '+(S.vault.goalName||'Savings');$('#mGoal2').textContent=Math.min(100,Math.floor(vTotal()/G*100))+'% · '+(vTotal()>=G?'reached':gbp(G-vTotal())+' to go')}}
   $('#worth').textContent=gbp(vTotal()+(+S.settings.bank||0));
   const rows=[...sh.map(s=>({d:s.date,h:`<div class="item"><i class="dot" style="background:${jobColor(s.job)}"></i><div class="t"><b>${esc(s.job)}</b><span>${fmt(parse(s.date))} · shift</span></div><b class="nw" style="color:var(--ok)">+${gbp(s.pay)}</b></div>`})),...tx.map(t=>({d:t.date,h:`<div class="item"><i class="dot" style="background:${t.type==='in'?'var(--ok)':'var(--red)'}"></i><div class="t"><b>${esc(t.note||t.cat)}</b><span>${fmt(parse(t.date))} · ${esc(t.cat)}${t.job?' · '+esc(t.job):''}</span></div><b class="nw" style="color:${t.type==='in'?'var(--ok)':'#ff8a98'}">${t.type==='in'?'+':'−'}${gbp(t.amount)}</b><button class="btn x" data-del="${esc(t.id)}" aria-label="Delete">×</button></div>`}))].sort((x,y)=>y.d.localeCompare(x.d));
   $('#txList').innerHTML=rows.length?rows.map(r=>r.h).join(''):'<div class="empty">No income or spending this week.</div>';
@@ -550,6 +566,8 @@ document.addEventListener('change',e=>{
   if(t.dataset.done){const x=S.items[t.dataset.done];if(x)put(x.id,{...x,done:true,doneAt:new Date().toISOString()});toast('Nice one')}
   else if(t.dataset.undo){const x=S.items[t.dataset.undo];if(x)put(x.id,{...x,done:false})}
   else if(t.dataset.den){put('vault',{...S.vault,[t.dataset.den]:Math.max(0,Math.round(+t.value||0))})}
+  else if(t.id==='g-name'){put('vault',{...S.vault,goalName:t.value.trim()});toast('Goal saved')}
+  else if(t.id==='g-amt'){put('vault',{...S.vault,goal:Math.max(0,Math.round((+t.value||0)*100)/100)});toast('Goal saved')}
   else if(t.id==='coins'){put('vault',{...S.vault,coins:Math.max(0,Math.round((+t.value||0)*100)/100)})}
   else if(t.id==='bank'){put('settings',{...S.settings,bank:Math.round((+t.value||0)*100)/100});toast('Balance saved')}
   else if(t.id==='sh-job'){const j=jobOf(t.value);if(j.fixed&&!$('#sh-pay').value)$('#sh-pay').value=(+j.fixed).toFixed(2)}
