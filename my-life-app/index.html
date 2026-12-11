@@ -300,7 +300,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:32px
     </form>
   </div>
   <div class="card">
-    <h2>Your jobs</h2><p class="mute small" style="margin:6px 0 14px">Name and fixed pay per week or month (leave blank if it changes per shift). Mark one as your main job.</p>
+    <h2>Your jobs</h2><p class="mute small" style="margin:6px 0 14px">Name and fixed pay per week or month (leave blank if it changes per shift). Tick “Add fixed pay every week” to count it automatically at the start of each pay week. Mark one as your main job.</p>
     <div class="list" id="jobsEd"></div>
     <div class="row" style="margin-top:12px"><button class="btn sm" id="jobAdd">+ Add job</button><button class="btn sm red" id="jobSave">Save jobs</button></div>
   </div>
@@ -349,8 +349,9 @@ const LS='mylife.v1';
 let S={settings:{...DEF.settings},vault:{...DEF.vault},items:{}};
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.settings)S={settings:{...DEF.settings,...c.settings},vault:{...DEF.vault,...c.vault},items:c.items||{}}}catch(e){}
 let db=null;
-const migrate=()=>{const s=S.settings;if(s.mig1)return false;const j=(s.jobs||[]).filter(x=>!/berkshire cricket/i.test(x.name||''));if(!j.some(x=>/reading social media/i.test(x.name||'')))j.push({name:'Reading social media',fixed:35,per:'month',monthly:true});S.settings={...s,jobs:j,mig1:true};return true};
-migrate();
+const migrate=()=>{const a=mig1(),b=mig2();return a||b};
+const mig2=()=>{const s=S.settings;if(s.mig2)return false;S.settings={...s,jobs:(s.jobs||[]).map(j=>/gold work/i.test(j.name||'')&&j.fixed&&j.per!=='month'?{...j,auto:true,autoFrom:key(wsOf(today()))}:j),mig2:true};return true};
+const mig1=()=>{const s=S.settings;if(s.mig1)return false;const j=(s.jobs||[]).filter(x=>!/berkshire cricket/i.test(x.name||''));if(!j.some(x=>/reading social media/i.test(x.name||'')))j.push({name:'Reading social media',fixed:35,per:'month',monthly:true});S.settings={...s,jobs:j,mig1:true};return true};
 const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const setSync=t=>{$('#sync').textContent=t};
 async function put(id,obj){
@@ -363,6 +364,19 @@ async function del(id){
   if(db){try{await db.doc('life/'+id).delete()}catch(e){toast('Could not delete online')}}
 }
 const items=k=>Object.values(S.items).filter(i=>i&&i.kind===k);
+const allShifts=()=>{
+  const real=items('shift'),out=[...real],cur=wsOf(today());
+  jobs().forEach(j=>{
+    if(!j.auto||!j.fixed||j.per==='month')return;
+    let w=wsOf(j.autoFrom?parse(j.autoFrom):cur);
+    for(let n=0;w<=cur&&n<600;n++,w=addD(w,7)){
+      const e=addD(w,7);
+      if(real.some(s=>s.job===j.name&&inR(s.date,w,e)))continue;
+      out.push({id:'auto_'+j.name+key(w),kind:'shift',job:j.name,status:'completed',date:key(w),pay:+j.fixed,loc:'Fixed weekly pay',auto:true});
+    }
+  });
+  return out;
+};
 const jobs=()=>S.settings.jobs||[];
 const jobOf=n=>jobs().find(j=>j.name===n)||{};
 const wsOf=d=>addD(d,-((d.getDay()-(+S.settings.weekStart)+7)%7));
@@ -378,7 +392,7 @@ function renderJobs(){
   $('#todayLbl').textContent=DAYL[T.getDay()]+' '+T.getDate()+' '+MONL[T.getMonth()];
   const tl=dayEntries(tk);
   $('#todayList').innerHTML=tl.length?tl.map(entryRow).join(''):'<div class="empty">Nothing logged for today.</div>';
-  const shifts=items('shift');
+  const shifts=allShifts();
   const ws=wsOf(T);
   const weeks=[-3,-2,-1,0].map(o=>{const a=addD(ws,o*7),b=addD(a,7);let e=0,bk=0;shifts.forEach(s=>{if(inR(s.date,a,b)){if(s.status==='completed')e+=+s.pay||0;else bk+=+s.pay||0}});return{a,e,bk}});
   const cur=weeks[3],tgt=+S.settings.weekly||0;
@@ -408,14 +422,14 @@ function renderJobs(){
     $('#mainJob').innerHTML=`<div class="mute small gold">Main job · ${MONL[m0.getMonth()]}</div><h2 style="margin-top:4px">${esc(mj.name)}</h2>${mj.fixed?`<div class="mute">${gbp(mj.fixed)} fixed per ${mj.per==='month'?'month':'week'}</div>`:''}<div class="grid3" style="margin-top:14px"><div class="item" style="display:block"><span class="mute small">Gross pay</span><div class="mid" style="font-size:20px">${gbp(g)}</div></div><div class="item" style="display:block"><span class="mute small">Expenses</span><div class="mid" style="font-size:20px;color:#ff8a98">${gbp(ex)}</div></div><div class="item" style="display:block;border-color:var(--gold)"><span class="mute small">After expenses</span><div class="mid gold" style="font-size:20px">${gbp(g-ex)}</div></div></div><p class="mute small" style="margin:10px 0 0">Add expenses in Money and pick “${esc(mj.name)}” as the job.</p>`}
   else $('#mainJob').style.display='none';
   $('#shCount').textContent=ms.length+' shift'+(ms.length===1?'':'s');
-  $('#shList').innerHTML=ms.length?ms.map(s=>{const d=parse(s.date);return`<div class="item"><i class="dot" style="background:${jobColor(s.job)}"></i><div class="t"><b>${esc(s.job)}</b><span>${DAY[d.getDay()]} ${fmt(d)}${s.start?' · '+esc(s.start)+(s.end?'–'+esc(s.end):''):''}${s.loc?' · '+esc(s.loc):''}</span></div><b class="nw">${gbp(s.pay)}</b><button class="chip ${s.status==='completed'?'done':'book'}" data-tog="${esc(s.id)}" title="Tap to change">${s.status==='completed'?'Done':'Booked'}</button><button class="btn x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`}).join(''):'<div class="empty">No shifts this month yet.</div>';
+  $('#shList').innerHTML=ms.length?ms.map(s=>{const d=parse(s.date);return`<div class="item"><i class="dot" style="background:${jobColor(s.job)}"></i><div class="t"><b>${esc(s.job)}</b><span>${DAY[d.getDay()]} ${fmt(d)}${s.start?' · '+esc(s.start)+(s.end?'–'+esc(s.end):''):''}${s.loc?' · '+esc(s.loc):''}</span></div><b class="nw">${gbp(s.pay)}</b>${s.auto?'<span class="chip done">Auto</span>':`<button class="chip ${s.status==='completed'?'done':'book'}" data-tog="${esc(s.id)}" title="Tap to change">${s.status==='completed'?'Done':'Booked'}</button><button class="btn x" data-del="${esc(s.id)}" aria-label="Delete">×</button>`}</div>`}).join(''):'<div class="empty">No shifts this month yet.</div>';
   const sel=$('#sh-job'),v=sel.value;
   sel.innerHTML='<option value="">Choose work</option>'+jobs().map(j=>`<option>${esc(j.name)}</option>`).join('');
   if(jobs().some(j=>j.name===v))sel.value=v;
 }
 function dayEntries(k){
   const e=[];
-  items('shift').filter(s=>s.date===k).forEach(s=>e.push({t:s.start||'',type:'shift',o:s}));
+  allShifts().filter(s=>s.date===k).forEach(s=>e.push({t:s.start||'',type:'shift',o:s}));
   items('plan').filter(p=>p.date===k).forEach(p=>e.push({t:p.start||'',type:'plan',o:p}));
   items('task').filter(t=>t.due===k&&!t.done).forEach(t=>e.push({t:'~',type:'task',o:t}));
   return e.sort((a,b)=>(a.t||'~').localeCompare(b.t||'~'));
@@ -473,7 +487,7 @@ const CATS={out:['Food','Fuel','Bills','Shopping','Transport','Phone','Car','Goi
 function renderMoney(){
   const a=addD(wsOf(today()),wOff*7),b=addD(a,7);
   $('#wLbl').textContent=fmt(a)+' – '+fmt(addD(b,-1));
-  const sh=items('shift').filter(s=>s.status==='completed'&&inR(s.date,a,b)&&!jobOf(s.job).monthly);
+  const sh=allShifts().filter(s=>s.status==='completed'&&inR(s.date,a,b)&&!jobOf(s.job).monthly);
   const tx=items('tx').filter(t=>inR(t.date,a,b));
   const inc=sh.reduce((t,s)=>t+(+s.pay||0),0)+tx.filter(t=>t.type==='in').reduce((t,x)=>t+(+x.amount||0),0);
   const out=tx.filter(t=>t.type==='out').reduce((t,x)=>t+(+x.amount||0),0);
@@ -504,7 +518,7 @@ function renderTasks(){
 }
 
 /* ---------- TIMETABLE ---------- */
-function marks(k){return{s:items('shift').some(s=>s.date===k),p:items('plan').some(p=>p.date===k),t:items('task').some(t=>t.due===k&&!t.done)}}
+function marks(k){return{s:allShifts().some(s=>s.date===k),p:items('plan').some(p=>p.date===k),t:items('task').some(t=>t.due===k&&!t.done)}}
 function renderTT(){
   const T=today(),tk=key(T);
   document.querySelectorAll('#ttMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===ttMode));
@@ -534,7 +548,7 @@ function renderPrefs(){
   [['st-weekly','weekly'],['st-monthly','monthly'],['st-flex','flex']].forEach(([i,k])=>{if(document.activeElement!==$('#'+i))$('#'+i).value=s[k]});
   $('#st-ws').value=String(s.weekStart);
   if(!jobDraft)jobDraft=jobs().map(j=>({...j}));
-  $('#jobsEd').innerHTML=jobDraft.map((j,i)=>`<div class="jobrow"><input data-jn="${i}" value="${esc(j.name)}" aria-label="Job name"><input data-jf="${i}" type="number" step="0.01" min="0" placeholder="Fixed £" value="${j.fixed||''}" aria-label="Fixed pay"><button class="btn x" data-jr="${i}" aria-label="Remove job">×</button><div class="opts"><select data-jper="${i}" aria-label="Fixed pay period" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="week" ${j.per!=='month'?'selected':''}>per week</option><option value="month" ${j.per==='month'?'selected':''}>per month</option></select><label><input type="radio" name="mainjob" data-jm="${i}" ${j.main?'checked':''}>Main job</label><label><input type="checkbox" data-jp="${i}" ${j.monthly?'checked':''}>Paid monthly</label></div></div>`).join('');
+  $('#jobsEd').innerHTML=jobDraft.map((j,i)=>`<div class="jobrow"><input data-jn="${i}" value="${esc(j.name)}" aria-label="Job name"><input data-jf="${i}" type="number" step="0.01" min="0" placeholder="Fixed £" value="${j.fixed||''}" aria-label="Fixed pay"><button class="btn x" data-jr="${i}" aria-label="Remove job">×</button><div class="opts"><select data-jper="${i}" aria-label="Fixed pay period" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="week" ${j.per!=='month'?'selected':''}>per week</option><option value="month" ${j.per==='month'?'selected':''}>per month</option></select><label><input type="radio" name="mainjob" data-jm="${i}" ${j.main?'checked':''}>Main job</label><label><input type="checkbox" data-jp="${i}" ${j.monthly?'checked':''}>Paid monthly</label><label><input type="checkbox" data-ja="${i}" ${j.auto?'checked':''}>Add fixed pay every week</label></div></div>`).join('');
 }
 
 /* ---------- render + routing ---------- */
@@ -576,6 +590,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.jn!=null)jobDraft[+t.dataset.jn].name=t.value;
   if(t.dataset.jf!=null)jobDraft[+t.dataset.jf].fixed=t.value?+t.value:undefined;
   if(t.dataset.jper!=null)jobDraft[+t.dataset.jper].per=t.value;
+  if(t.dataset.ja!=null)jobDraft[+t.dataset.ja].auto=t.checked;
   if(t.dataset.jp!=null)jobDraft[+t.dataset.jp].monthly=t.checked;
   if(t.dataset.jm!=null)jobDraft.forEach((j,i)=>j.main=i===+t.dataset.jm);
 });
@@ -609,7 +624,7 @@ $('#stForm').addEventListener('submit',e=>{e.preventDefault();
   put('settings',{...S.settings,weekly:+$('#st-weekly').value||0,monthly:+$('#st-monthly').value||0,flex:+$('#st-flex').value||0,weekStart:+$('#st-ws').value});toast('Settings saved');
 });
 $('#jobAdd').onclick=()=>{jobDraft.push({name:''});renderPrefs();const ins=document.querySelectorAll('[data-jn]');ins[ins.length-1]?.focus()};
-$('#jobSave').onclick=()=>{const j=jobDraft.filter(x=>x.name&&x.name.trim()).map(x=>{const o={name:x.name.trim()};if(x.fixed){o.fixed=+x.fixed;if(x.per==='month')o.per='month'}if(x.main)o.main=true;if(x.monthly)o.monthly=true;return o});jobDraft=null;put('settings',{...S.settings,jobs:j});toast('Jobs saved')};
+$('#jobSave').onclick=()=>{const j=jobDraft.filter(x=>x.name&&x.name.trim()).map(x=>{const o={name:x.name.trim()};if(x.fixed){o.fixed=+x.fixed;if(x.per==='month')o.per='month'}if(x.auto&&x.fixed&&x.per!=='month'){o.auto=true;o.autoFrom=x.autoFrom||key(wsOf(today()))}if(x.main)o.main=true;if(x.monthly)o.monthly=true;return o});jobDraft=null;put('settings',{...S.settings,jobs:j});toast('Jobs saved')};
 
 const backup=()=>JSON.stringify({app:'my-life',v:1,saved:new Date().toISOString(),settings:S.settings,vault:S.vault,items:Object.values(S.items)},null,1);
 $('#bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('Backup copied')}catch(e){$('#bkText').value=backup();$('#bkText').select();toast('Copy the text below')}};
@@ -632,6 +647,7 @@ $('#bkRestore').onclick=async()=>{
 const t0=Date.now();let booted=false;function hideBoot(){if(booted)return;booted=true;setTimeout(()=>$('#boot').classList.add('gone'),Math.max(0,1500-(Date.now()-t0)))}
 setTimeout(hideBoot,5000);
 const tk=key(today());['#sh-date','#tx-date','#t-due','#p-date'].forEach(s=>$(s).value=tk);
+migrate();cache();
 render();route();
 setSync(localStorage.getItem(LS)?'Saved on this device':'');
 
